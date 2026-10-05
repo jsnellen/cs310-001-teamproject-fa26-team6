@@ -8,6 +8,7 @@ package edu.jsu.mcis.cs310.tas_fa26;
  *
  * @author kunal
  */
+
 public class Department {
     
     // variables
