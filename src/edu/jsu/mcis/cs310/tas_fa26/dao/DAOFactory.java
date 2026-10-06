@@ -47,5 +47,8 @@ public final class DAOFactory {
         return new PunchDAO(this);
     }
     
+    public EmployeeDAO getEmployeeDAO() {
+        return new EmployeeDAO(this);
+    }
 
 }
