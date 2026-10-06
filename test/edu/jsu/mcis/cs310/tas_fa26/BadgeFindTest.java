@@ -60,5 +60,26 @@ public class BadgeFindTest {
         assertEquals("#D2CC71D4 (Lawson, Matthew J)", b3.toString());
 
     }
+    @Test
+    public void testFindBadge4() {
+
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        Badge b4 = badgeDAO.find("021890C0");
+
+        assertEquals("#021890C0 (Chapell, George R)", b4.toString());
+
+    }
+
+    @Test
+    public void testFindBadge5() {
+
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        Badge b5 = badgeDAO.find("07901755");
+
+        assertEquals("#07901755 (Terrell, Kenneth R)", b5.toString());
+
+    }
     
 }

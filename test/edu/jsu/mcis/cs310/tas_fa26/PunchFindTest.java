@@ -1,5 +1,5 @@
 package edu.jsu.mcis.cs310.tas_fa26;
-
+import edu.jsu.mcis.cs310.tas_fa26.dao.PunchDAO;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
 import org.junit.*;
 import static org.junit.Assert.*;
@@ -69,6 +69,28 @@ public class PunchFindTest {
         assertEquals("#618072EA TIME OUT: FRI 08/10/2018 00:12:35", p7.printOriginal());
         assertEquals("#0886BF12 TIME OUT: THU 08/02/2018 06:06:38", p8.printOriginal());
         assertEquals("#67637925 TIME OUT: TUE 08/07/2018 23:12:34", p9.printOriginal());
+
+    }
+    @Test
+    public void testFindPunches4() {
+
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+
+        Punch p10 = punchDAO.find(147);
+        Punch p11 = punchDAO.find(148);
+
+        assertEquals("#4E6E296E CLOCK IN: WED 08/01/2018 05:49:24", p10.printOriginal());
+        assertEquals("#76E920D9 CLOCK IN: WED 08/01/2018 06:36:16", p11.printOriginal());
+
+    }
+    @Test
+    public void testFindPunches5() {
+
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+
+        Punch p12 = punchDAO.find(171);
+
+        assertEquals("#CEC9A3DA CLOCK OUT: WED 08/01/2018 06:56:23", p12.printOriginal());
 
     }
     
