@@ -4,6 +4,9 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 Author: Mohammad Shazadul Hasan
 
 */
+import edu.jsu.mcis.cs310.tas_fa26.Employee;
+import edu.jsu.mcis.cs310.tas_fa26.Department;
+import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import edu.jsu.mcis.cs310.tas_fa26.EventType;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
@@ -95,6 +98,22 @@ public class PunchDAO {
 
         try {
             Connection conn = daoFactory.getConnection();
+            
+            int terminalId = punch.getTerminalid();
+            Badge badge = punch.getBadge();
+
+            EmployeeDAO edao = daoFactory.getEmployeeDAO();
+            DepartmentDAO ddao = daoFactory.getDepartmentDAO();
+
+            Employee emp = edao.find(badge);   // FIXED: EmployeeDAO.find(Badge)
+            Department dept = (emp.getDepartment());
+
+            boolean authorized = (terminalId == 0) || (terminalId == dept.getTerminalId());
+
+            if (!authorized) {
+                return 0;   // unauthorized → do NOT insert
+            }
+
 
             ps = conn.prepareStatement(
                     QUERY_CREATE,
