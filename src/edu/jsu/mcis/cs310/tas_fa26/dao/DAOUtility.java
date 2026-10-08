@@ -19,10 +19,7 @@ public final class DAOUtility {
     /**
      * Calculates the total number of accrued minutes for a daily list
      * of already-adjusted punches.
-     *
-     * @param dailypunchlist list of punches for one day
-     * @param shift employee shift
-     * @return total accrued minutes
+
      */
     public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist,
             Shift shift) {
@@ -38,7 +35,6 @@ public final class DAOUtility {
 
         /*
          * Calculate worked time between valid CLOCK IN and CLOCK OUT
-         * punch pairs.
          */
         for (Punch punch : dailypunchlist) {
 
@@ -83,8 +79,7 @@ public final class DAOUtility {
         }
 
         /*
-         * Determine whether the employee clocked out and back in
-         * for the scheduled lunch period.
+         * Determine whether the employee clocked out and back 
          */
         for (int i = 0; i < dailypunchlist.size() - 1; i++) {
 
@@ -107,7 +102,6 @@ public final class DAOUtility {
 
         /*
          * If the employee did not clock out for lunch and worked
-         * MORE THAN the lunch threshold, deduct the lunch duration.
          */
         if (!lunchTaken
                 && totalMinutes > shift.getlunchthreshold()) {
