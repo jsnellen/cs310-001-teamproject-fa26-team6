@@ -10,7 +10,6 @@ public final class DAOFactory {
 
     private final String url, username, password;
     
-    private Connection conn = null;
 
     public DAOFactory(String prefix) {
 
@@ -20,16 +19,14 @@ public final class DAOFactory {
         this.username = properties.getProperty(PROPERTY_USERNAME);
         this.password = properties.getProperty(PROPERTY_PASSWORD);
 
-        try {
-            conn = DriverManager.getConnection(url, username, password);
-        } catch (SQLException e) {
-            throw new DAOException(e.getMessage());
-        }
-
     }
 
     Connection getConnection() {
-        return conn;
+        try {
+            return DriverManager.getConnection(url, username, password);
+        } catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
     }
 
     public BadgeDAO getBadgeDAO() {
@@ -49,6 +46,10 @@ public final class DAOFactory {
     
     public EmployeeDAO getEmployeeDAO() {
         return new EmployeeDAO(this);
+    }
+    // new gettter for absenteeism addition
+    public AbsenteeismDAO getAbsenteeismDAO() {
+        return new AbsenteeismDAO(this);
     }
 
 }

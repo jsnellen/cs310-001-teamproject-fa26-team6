@@ -50,6 +50,7 @@ public class AbsenteeismTest {
         
         for (Punch punch : punchlist) {
             punch.adjust(s);
+            System.out.println(punch.printAdjusted());
         }
         
         /* Compute Pay Period Total Absenteeism */
@@ -60,6 +61,8 @@ public class AbsenteeismTest {
         
         Absenteeism a1 = new Absenteeism(e, ts, percentage);
         absenteeismDAO.create(a1);
+        System.out.println("Created record: " + a1);
+        System.out.println("Retrieved record: " + absenteeismDAO.find(e, ts));
         
         /* Retrieve Absenteeism From Database */
         
@@ -146,6 +149,8 @@ public class AbsenteeismTest {
         
         for (Punch punch : punchlist) {
             punch.adjust(s);
+            System.out.println(punch.printAdjusted());
+        
             //System.err.println(punch.printAdjusted());
         }
         

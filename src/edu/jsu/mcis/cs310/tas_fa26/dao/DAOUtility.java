@@ -2,27 +2,21 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import edu.jsu.mcis.cs310.tas_fa26.*;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.temporal.ChronoUnit;
+import java.util.Map;
+import java.util.TreeMap;
 
-/**
- *
- * Utility class for DAOs. This is a final, non-constructable class containing
- * common DAO logic and other repeated and/or standardized code, refactored into
- * individual static methods.
- *
- */
+
 public final class DAOUtility {
      private DAOUtility() {
     }
 
-    /**
-     * Calculates the total number of accrued minutes for a daily list
-     * of already-adjusted punches.
 
-     */
-    public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist,
-            Shift shift) {
+    public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist,Shift shift) {
 
         if (dailypunchlist == null || dailypunchlist.isEmpty()
                 || shift == null) {
@@ -33,14 +27,11 @@ public final class DAOUtility {
         boolean lunchTaken = false;
         Punch clockInPunch = null;
 
-        /*
-         * Calculate worked time between valid CLOCK IN and CLOCK OUT
-         */
         for (Punch punch : dailypunchlist) {
 
             EventType punchType = punch.getPunchtype();
 
-            if (punchType == EventType.CLOCK_IN) {
+            if (punchType == EventType.CLOCK_IN){
 
                 clockInPunch = punch;
 
@@ -70,46 +61,71 @@ public final class DAOUtility {
             }
             else if (punchType == EventType.TIME_OUT) {
 
-                /*
-                 * A TIME OUT punch does not count toward accrued time.
-                 * Discard the unmatched CLOCK IN.
-                 */
                 clockInPunch = null;
             }
         }
 
-        /*
-         * Determine whether the employee clocked out and back 
-         */
+
         for (int i = 0; i < dailypunchlist.size() - 1; i++) {
 
             Punch first = dailypunchlist.get(i);
             Punch second = dailypunchlist.get(i + 1);
 
-            if (first.getPunchtype() == EventType.CLOCK_OUT
-                    && second.getPunchtype() == EventType.CLOCK_IN
-                    && first.getAdjustedtimestamp() != null
-                    && second.getAdjustedtimestamp() != null
-                    && first.getAdjustedtimestamp().toLocalTime()
-                            .equals(shift.getlunchstart())
-                    && second.getAdjustedtimestamp().toLocalTime()
-                            .equals(shift.getlunchstop())) {
-
+            if (first.getPunchtype() == EventType.CLOCK_OUT&& second.getPunchtype() == EventType.CLOCK_IN&& first.getAdjustedtimestamp() != null&& second.getAdjustedtimestamp() != null&& first.getAdjustedtimestamp().toLocalTime().equals(shift.getlunchstart())&& second.getAdjustedtimestamp().toLocalTime().equals(shift.getlunchstop())) {
                 lunchTaken = true;
                 break;
             }
         }
 
-        /*
-         * If the employee did not clock out for lunch and worked
-         */
         if (!lunchTaken
-                && totalMinutes > shift.getlunchthreshold()) {
-
-            totalMinutes -= shift.getlunchduration();
+            && totalMinutes > shift.getlunchthreshold()
+            && totalMinutes >= shift.getshiftduration()) {
+        totalMinutes -= shift.getlunchduration();
         }
-
         return Math.max(totalMinutes, 0);
     }
+        
+        public static BigDecimal calculateAbsenteeism(ArrayList<Punch> punchlist, Shift shift) {
 
+        if (shift == null) {
+            throw new IllegalArgumentException("Shift cannot be null");
+        }
+
+        int scheduledMinutes = 5
+                * (shift.getshiftduration() - shift.getlunchduration());
+
+        if (scheduledMinutes <= 0) {
+            throw new IllegalArgumentException(
+                    "Scheduled minutes must be positive");
+        }
+
+        Map<LocalDate, ArrayList<Punch>> dailyPunches = new TreeMap<>();
+
+        if (punchlist != null) {
+            for (Punch punch : punchlist) {
+                LocalDateTime timestamp = punch.getAdjustedtimestamp();
+
+                if (timestamp != null) {
+                    LocalDate date = timestamp.toLocalDate();
+
+                    dailyPunches.computeIfAbsent(
+                            date, key -> new ArrayList<>()).add(punch);
+                }
+            }
+        }
+
+        int accruedMinutes = 0;
+
+        for (Map.Entry<LocalDate, ArrayList<Punch>> entry
+        : dailyPunches.entrySet()) {
+
+        int dailyMinutes = calculateTotalMinutes(entry.getValue(), shift);
+
+    accruedMinutes += dailyMinutes;
+    }
+        BigDecimal missedMinutes = BigDecimal.valueOf(
+                scheduledMinutes - accruedMinutes);
+
+        return missedMinutes.multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(scheduledMinutes),2,RoundingMode.HALF_UP);
+    }
 }
