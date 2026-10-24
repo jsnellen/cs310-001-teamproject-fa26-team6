@@ -1,11 +1,5 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
-
-/**
- * <p>Handles database operations for {@link Punch} objects.</p>
- * @author: Mohammad Shazadul Hasan
- */
-
 import edu.jsu.mcis.cs310.tas_fa26.Employee;
 import edu.jsu.mcis.cs310.tas_fa26.Department;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
@@ -16,6 +10,11 @@ import java.time.LocalDateTime;
 import java.sql.*;
 import java.util.ArrayList;
 import java.time.LocalDate;
+
+/**
+ * <p>Handles database operations for {@link Punch} objects.</p>
+ * @author: Mohammad Shazadul Hasan
+ */
 
 public class PunchDAO {
 
