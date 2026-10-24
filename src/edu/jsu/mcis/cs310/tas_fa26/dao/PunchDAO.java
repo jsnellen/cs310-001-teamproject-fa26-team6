@@ -284,5 +284,61 @@ public class PunchDAO {
     }
 
     return punches;
-}
+    }
+    
+    public ArrayList<Punch> list(Badge badge, LocalDate begin, LocalDate end) {
+
+    ArrayList<Punch> punches = new ArrayList<>();
+
+    String sql = "SELECT event.id, event.terminalid, event.badgeid, "
+            + "event.timestamp, eventtype.description "
+            + "FROM event JOIN eventtype "
+            + "ON event.eventtypeid = eventtype.id "
+            + "WHERE event.badgeid = ? "
+            + "AND DATE(event.timestamp) >= ? "
+            + "AND DATE(event.timestamp) <= ? "
+            + "ORDER BY event.timestamp ASC";
+
+    try (Connection conn = daoFactory.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, badge.getId());
+        ps.setDate(2, java.sql.Date.valueOf(begin));
+        ps.setDate(3, java.sql.Date.valueOf(end));
+
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+
+                int id = rs.getInt("id");
+                int terminalid = rs.getInt("terminalid");
+                String badgeid = rs.getString("badgeid");
+
+                Badge b = daoFactory.getBadgeDAO().find(badgeid);
+
+                LocalDateTime timestamp =
+                        rs.getTimestamp("timestamp").toLocalDateTime();
+
+                String description = rs.getString("description");
+
+                EventType type;
+
+                if (description.equals("Clock-In Punch")) {
+                    type = EventType.CLOCK_IN;
+                } else if (description.equals("Clock-Out Punch")) {
+                    type = EventType.CLOCK_OUT;
+                } else {
+                    type = EventType.TIME_OUT;
+                }
+
+                punches.add(new Punch(
+                        id, terminalid, b, timestamp, type));
+            }
+        }
+
+    } catch (SQLException e) {
+        throw new DAOException(e.getMessage());
+    }
+
+return punches;
+}    
 }

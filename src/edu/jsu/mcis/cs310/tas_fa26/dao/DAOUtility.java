@@ -116,11 +116,9 @@ public final class DAOUtility {
 
         int accruedMinutes = 0;
 
-        for (Map.Entry<LocalDate, ArrayList<Punch>> entry
-        : dailyPunches.entrySet()) {
+        for (Map.Entry<LocalDate, ArrayList<Punch>> entry: dailyPunches.entrySet()) {
 
         int dailyMinutes = calculateTotalMinutes(entry.getValue(), shift);
-
     accruedMinutes += dailyMinutes;
     }
         BigDecimal missedMinutes = BigDecimal.valueOf(
