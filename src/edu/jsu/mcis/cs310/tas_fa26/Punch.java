@@ -75,7 +75,7 @@ public class Punch{
         this.id = null;
         this.terminalid = terminalid;
         this.badge = badge;
-        this.originaltimestamp = LocalDateTime.now();
+        this.originaltimestamp = LocalDateTime.now().withNano(0);
         this.punchtype = punchtype;
         this.adjustedtimestamp = null;
         this.adjustmenttype = PunchAdjustmentType.NONE;
