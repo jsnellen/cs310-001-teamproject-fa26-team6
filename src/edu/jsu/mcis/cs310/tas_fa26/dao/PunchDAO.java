@@ -1,10 +1,11 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 
-/*
-Author: Mohammad Shazadul Hasan
-
+/**
+* <p>Handles database operations for {@link Punch} objects.</p>
+* @ author: Mohammad Shazadul Hasan
 */
+
 import edu.jsu.mcis.cs310.tas_fa26.Employee;
 import edu.jsu.mcis.cs310.tas_fa26.Department;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
@@ -18,16 +19,40 @@ import java.time.LocalDate;
 
 public class PunchDAO {
 
+    /**
+     * <p>The SQL query used to find a punch by ID.</p>
+     */
     private static final String QUERY_FIND = "SELECT event.id, event.terminalid, event.badgeid, event.timestamp, eventtype.description " + "FROM event JOIN eventtype ON event.eventtypeid = eventtype.id WHERE event.id = ?";
+    
+    /**
+     * <p>The SQL query used to insert a new punch.</p>
+     */
     private static final String QUERY_CREATE = "INSERT INTO event (terminalid, badgeid, timestamp, eventtypeid) VALUES (?, ?, ?, ?)";
+    
+    /**
+     * <p>The SQL query used to find an event type ID by its description.</p>
+     */
     private static final String QUERY_FIND_EVENT_TYPE = "SELECT id FROM eventtype WHERE description = ?";
 
+    /**
+     * <p>The factory used to get database connections and other DAOs.</p>
+     */
     private final DAOFactory daoFactory;
 
+    /**
+     * <p>Creates a PunchDAO.</p>
+     * @param daoFactory the factory used to get database connections
+     */
     PunchDAO(DAOFactory daoFactory) {
         this.daoFactory = daoFactory;
     }
 
+    /**
+     * <p>Finds a punch by its ID.</p>
+     * @param id the punch ID
+     * @return the matching punch, or null if none is found
+     * @throws DAOException if a database error occurs
+     */
     public Punch find(int id) {
 
         Punch punch = null;
@@ -91,6 +116,14 @@ public class PunchDAO {
         return punch;
     }
 
+    /**
+     * <p>Saves a new punch to the database. The punch is only saved if its
+     * terminal ID is 0 or matches the terminal of the employee's
+     * department.</p>
+     * @param punch the punch to save
+     * @return the ID of the new punch, or 0 if it was not saved
+     * @throws DAOException if a database error occurs
+     */
     public int create(Punch punch) {
 
         PreparedStatement ps = null;
@@ -192,6 +225,14 @@ public class PunchDAO {
         return id;
     }
 
+    /**
+     * <p>Lists a badge's punches for one date, in time order. If the next
+     * day's first punch is a clock-out or time-out, it is included too.</p>
+     * @param badge the badge to list punches for
+     * @param date the date to list
+     * @return the list of punches
+     * @throws DAOException if a database error occurs
+     */
     public ArrayList<Punch> list(Badge badge, LocalDate date) {
 
     ArrayList<Punch> punches = new ArrayList<>();
@@ -286,6 +327,14 @@ public class PunchDAO {
     return punches;
     }
     
+    /**
+     * <p>Lists a badge's punches between two dates, in time order.</p>
+     * @param badge the badge to list punches for
+     * @param begin the first date to include
+     * @param end the last date to include
+     * @return the list of punches
+     * @throws DAOException if a database error occurs
+     */
     public ArrayList<Punch> list(Badge badge, LocalDate begin, LocalDate end) {
 
     ArrayList<Punch> punches = new ArrayList<>();
