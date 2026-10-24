@@ -1,5 +1,9 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import edu.jsu.mcis.cs310.tas_fa26.*;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
@@ -125,5 +129,78 @@ public final class DAOUtility {
                 scheduledMinutes - accruedMinutes);
 
         return missedMinutes.multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(scheduledMinutes),2,RoundingMode.HALF_UP);
+    }
+        public static String getPunchListAsJSON(ArrayList<Punch> punchlist) {
+
+        ArrayList<HashMap<String, String>> jsonPunches = new ArrayList<>();
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss",
+                        java.util.Locale.ENGLISH);
+
+        for (Punch punch : punchlist) {
+
+            HashMap<String, String> jsonPunch = new HashMap<>();
+
+            jsonPunch.put("originaltimestamp",
+                    punch.getOriginaltimestamp().format(formatter).toUpperCase(
+                            java.util.Locale.ENGLISH));
+
+            jsonPunch.put("badgeid", punch.getBadge().getId());
+
+            jsonPunch.put("adjustedtimestamp",
+                    punch.getAdjustedtimestamp().format(formatter).toUpperCase(
+                            java.util.Locale.ENGLISH));
+
+            jsonPunch.put("adjustmenttype",
+                    punch.getAdjustmenttype().toString());
+
+            jsonPunch.put("terminalid",
+                    String.valueOf(punch.getTerminalid()));
+
+            jsonPunch.put("id", String.valueOf(punch.getId()));
+
+            jsonPunch.put("punchtype", punch.getPunchtype().toString());
+
+            jsonPunches.add(jsonPunch);
+        }
+
+        return Jsoner.serialize(jsonPunches);
+    }
+
+    public static String getPunchListPlusTotalsAsJSON(
+            ArrayList<Punch> punchlist, Shift shift) {
+
+        JsonObject json = new JsonObject();
+
+        int totalMinutes = 0;
+        Map<LocalDate, ArrayList<Punch>> dailyPunches = new TreeMap<>();
+
+        for (Punch punch : punchlist) {
+            LocalDate date = punch.getAdjustedtimestamp().toLocalDate();
+
+            dailyPunches.computeIfAbsent(
+                    date, key -> new ArrayList<>()).add(punch);
+        }
+
+        for (ArrayList<Punch> dailyList : dailyPunches.values()) {
+            totalMinutes += calculateTotalMinutes(dailyList, shift);
+        }
+
+        BigDecimal absenteeism =
+                calculateAbsenteeism(punchlist, shift);
+
+        json.put("absenteeism", absenteeism.toPlainString() + "%");
+        json.put("totalminutes", totalMinutes);
+
+        try {
+            json.put("punchlist",
+                    Jsoner.deserialize(getPunchListAsJSON(punchlist)));
+        }
+        catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        return Jsoner.serialize(json);
     }
 }
