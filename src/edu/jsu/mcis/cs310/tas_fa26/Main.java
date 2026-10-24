@@ -13,6 +13,11 @@ import java.util.*;
 import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * <p>Tests the database connection by looking up a badge.</p>
+ * @author Dhanraj Sah, Mohammad Shazadul Hasan, Kunal Khadka, Gaurav Duwedi, Jamal Stone
+ */
+
 public class Main {
 
     public static void main(String[] args) {
