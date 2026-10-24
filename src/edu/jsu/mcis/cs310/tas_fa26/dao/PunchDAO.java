@@ -285,4 +285,72 @@ public class PunchDAO {
 
     return punches;
 }
+
+public ArrayList<Punch> list(Badge badge, LocalDate begin, LocalDate end) {
+
+    ArrayList<Punch> punches = new ArrayList<>();
+
+    String sql = "SELECT event.id, event.terminalid, "
+            + "event.badgeid, event.timestamp, eventtype.description "
+            + "FROM event "
+            + "JOIN eventtype ON event.eventtypeid = eventtype.id "
+            + "WHERE event.badgeid = ? "
+            + "AND event.timestamp >= ? "
+            + "AND event.timestamp < ? "
+            + "ORDER BY event.timestamp ASC, event.id ASC";
+
+    try {
+        Connection conn = daoFactory.getConnection();
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, badge.getId());
+            ps.setTimestamp(2,
+                    Timestamp.valueOf(begin.atStartOfDay()));
+            ps.setTimestamp(3,
+                    Timestamp.valueOf(end.plusDays(1).atStartOfDay()));
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    int id = rs.getInt("id");
+                    int terminalid = rs.getInt("terminalid");
+                    String badgeid = rs.getString("badgeid");
+
+                    Badge b = daoFactory.getBadgeDAO().find(badgeid);
+
+                    LocalDateTime timestamp =
+                            rs.getTimestamp("timestamp")
+                              .toLocalDateTime();
+
+                    String description = rs.getString("description");
+
+                    EventType type;
+
+                    if (description.equals("Clock-In Punch")) {
+                        type = EventType.CLOCK_IN;
+                    }
+                    else if (description.equals("Clock-Out Punch")) {
+                        type = EventType.CLOCK_OUT;
+                    }
+                    else {
+                        type = EventType.TIME_OUT;
+                    }
+
+                    Punch punch = new Punch(
+                            id, terminalid, b, timestamp, type);
+
+                    punches.add(punch);
+                }
+            }
+        }
+
+    }
+    catch (SQLException e) {
+        throw new DAOException(e.getMessage());
+    }
+
+    return punches;
+}
 }

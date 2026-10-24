@@ -9,6 +9,10 @@ import java.math.RoundingMode;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.TreeMap;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Locale;
 
 
 public final class DAOUtility {
@@ -128,4 +132,132 @@ public final class DAOUtility {
 
         return missedMinutes.multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(scheduledMinutes),2,RoundingMode.HALF_UP);
     }
+
+public static String getPunchListAsJSON(ArrayList<Punch> punchlist) {
+
+    // Store the punches in their original order
+    ArrayList<HashMap<String, String>> punches = new ArrayList<>();
+
+    // Format timestamps to match the expected JSON
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
+            "EEE MM/dd/yyyy HH:mm:ss", Locale.ENGLISH);
+
+    // Convert each punch into a HashMap
+    for (Punch punch : punchlist) {
+
+        HashMap<String, String> punchData = new HashMap<>();
+
+        punchData.put("id",
+                String.valueOf(punch.getId()));
+
+        punchData.put("terminalid",
+                String.valueOf(punch.getTerminalid()));
+
+        punchData.put("badgeid",
+                punch.getBadge().getId());
+
+        punchData.put("originaltimestamp",
+                punch.getOriginaltimestamp()
+                        .format(formatter)
+                        .toUpperCase(Locale.ENGLISH));
+
+        punchData.put("adjustedtimestamp",
+                punch.getAdjustedtimestamp()
+                        .format(formatter)
+                        .toUpperCase(Locale.ENGLISH));
+
+        punchData.put("punchtype",
+                punch.getPunchtype().toString());
+
+        punchData.put("adjustmenttype",
+                punch.getAdjustmenttype().toString());
+
+        punches.add(punchData);
+    }
+
+    // Return the JSON array as a String
+    return Jsoner.serialize(punches);
+}
+
+public static String getPunchListPlusTotalsAsJSON(
+        ArrayList<Punch> punchlist, Shift shift) {
+
+    // Create the main JSON structure
+    HashMap<String, Object> json = new HashMap<>();
+
+    // Store individual punches in their original order
+    ArrayList<HashMap<String, String>> punches = new ArrayList<>();
+
+    // Format timestamps for the JSON output
+    DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern(
+                    "EEE MM/dd/yyyy HH:mm:ss", Locale.ENGLISH);
+
+    // Group punches by date to calculate daily working minutes
+    Map<LocalDate, ArrayList<Punch>> dailyPunches = new TreeMap<>();
+
+    for (Punch punch : punchlist) {
+
+        // Create a map for each punch
+        HashMap<String, String> punchData = new HashMap<>();
+
+        punchData.put("id",
+                String.valueOf(punch.getId()));
+
+        punchData.put("terminalid",
+                String.valueOf(punch.getTerminalid()));
+
+        punchData.put("badgeid",
+                punch.getBadge().getId());
+
+        punchData.put("originaltimestamp",
+                punch.getOriginaltimestamp()
+                        .format(formatter)
+                        .toUpperCase(Locale.ENGLISH));
+
+        punchData.put("adjustedtimestamp",
+                punch.getAdjustedtimestamp()
+                        .format(formatter)
+                        .toUpperCase(Locale.ENGLISH));
+
+        punchData.put("punchtype",
+                punch.getPunchtype().toString());
+
+        punchData.put("adjustmenttype",
+                punch.getAdjustmenttype().toString());
+
+        // Add the punch to the JSON list
+        punches.add(punchData);
+
+        // Group punches by their adjusted dates
+        LocalDate date =
+                punch.getAdjustedtimestamp().toLocalDate();
+
+        dailyPunches.computeIfAbsent(
+                date, key -> new ArrayList<>()).add(punch);
+    }
+
+    // Calculate total minutes for the pay period
+    int totalMinutes = 0;
+
+    for (ArrayList<Punch> dailyList : dailyPunches.values()) {
+        totalMinutes += calculateTotalMinutes(dailyList, shift);
+    }
+
+    // Calculate absenteeism percentage
+    BigDecimal absenteeism =
+            calculateAbsenteeism(punchlist, shift);
+
+    String absenteeismText =
+            absenteeism.setScale(2, RoundingMode.HALF_UP)
+                    .toPlainString() + "%";
+
+    // Populate the main JSON object
+    json.put("punchlist", punches);
+    json.put("totalminutes", totalMinutes);
+    json.put("absenteeism", absenteeismText);
+
+    // Convert the entire structure to a JSON string
+    return Jsoner.serialize(json);
+}
 }
