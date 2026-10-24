@@ -13,7 +13,7 @@ import java.time.LocalDate;
 
 /**
  * <p>Handles database operations for {@link Punch} objects.</p>
- * @author: Mohammad Shazadul Hasan
+ * @author Mohammad Shazadul Hasan
  */
 
 public class PunchDAO {

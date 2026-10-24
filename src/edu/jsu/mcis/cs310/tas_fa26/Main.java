@@ -20,6 +20,10 @@ import java.time.format.DateTimeFormatter;
 
 public class Main {
 
+    /**
+     * <p>Prints a test badge from the database.</p>
+     * @param args the command line arguments
+     */
     public static void main(String[] args) {
         
         // Test Database Connectivity.  First, get DAO objects ...
