@@ -14,12 +14,29 @@ import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.TreeMap;
 
+/**
+ * <p>Utility methods for calculating punch totals and encoding punches
+ * as JSON.</p>
+ * @author Dhanraj Sah, Mohammad Shazadul Hasan, Kunal Khadka, Gaurav Duwedi, Jamal Stone
+ */
 
 public final class DAOUtility {
+    
+    /**
+     * <p>Prevents this utility class from being instantiated.</p>
+     */
      private DAOUtility() {
     }
 
 
+     /**
+     * <p>Calculates the total minutes worked in a list of adjusted punches,
+     * subtracting the lunch duration if no lunch was clocked out and the
+     * shift rules require it.</p>
+     * @param dailypunchlist the adjusted punches for one day
+     * @param shift the shift whose rules are applied
+     * @return the total minutes worked
+     */
     public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist,Shift shift) {
 
         if (dailypunchlist == null || dailypunchlist.isEmpty()
@@ -89,6 +106,16 @@ public final class DAOUtility {
         return Math.max(totalMinutes, 0);
     }
         
+    
+        /**
+        * <p>Calculates the absenteeism percentage for a pay period, based on
+        * the minutes worked compared to the minutes scheduled.</p>
+        * @param punchlist the adjusted punches for the pay period
+        * @param shift the shift whose rules are applied
+        * @return the absenteeism percentage, rounded to two decimal places
+        * @throws IllegalArgumentException if the shift is null or the scheduled
+        * minutes are not positive
+        */
         public static BigDecimal calculateAbsenteeism(ArrayList<Punch> punchlist, Shift shift) {
 
         if (shift == null) {
@@ -130,6 +157,12 @@ public final class DAOUtility {
 
         return missedMinutes.multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(scheduledMinutes),2,RoundingMode.HALF_UP);
     }
+        
+        /**
+        * <p>Encodes a list of adjusted punches as a JSON string.</p>
+        * @param punchlist the adjusted punches to encode
+        * @return the JSON string
+        */
         public static String getPunchListAsJSON(ArrayList<Punch> punchlist) {
 
         ArrayList<HashMap<String, String>> jsonPunches = new ArrayList<>();
@@ -168,6 +201,13 @@ public final class DAOUtility {
         return Jsoner.serialize(jsonPunches);
     }
 
+     /**
+     * <p>Encodes a list of adjusted punches for a pay period as a JSON
+     * string, along with the total minutes and absenteeism percentage.</p>
+     * @param punchlist the adjusted punches for the pay period
+     * @param shift the shift whose rules are applied
+     * @return the JSON string
+     */
     public static String getPunchListPlusTotalsAsJSON(
             ArrayList<Punch> punchlist, Shift shift) {
 
