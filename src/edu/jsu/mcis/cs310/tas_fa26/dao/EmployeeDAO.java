@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
@@ -14,24 +10,34 @@ import java.sql.*;
 import java.time.LocalDateTime;
 
 /**
- * Handles database operations for Employee objects.
+ * <p>Handles database operations for {@link Employee} objects.</p>
  * @author Gaurav Duwedi 
  */
 public class EmployeeDAO {
 
     // Find an employee using the employee's numeric ID.
+    /**
+     * <p>The SQL query used to find an employee by employee ID.</p>
+     */
     private static final String QUERY_FIND_BY_ID =
             "SELECT * FROM employee WHERE id = ?";
 
     // Find an employee ID using the employee's badge ID.
+    /**
+     * <p>The SQL query used to find an employee ID by badge ID.</p>
+     */
     private static final String QUERY_FIND_BY_BADGE =
             "SELECT id FROM employee WHERE badgeid = ?";
 
+    /**
+     * <p>The factory used to get database connections and other DAOs.</p>
+     */
     private final DAOFactory daoFactory;
 
     /**
-     * Creates an EmployeeDAO using the same DAOFactory
-     * used by the rest of the project.
+     * <p>Creates an EmployeeDAO using the same DAOFactory
+     * used by the rest of the project.</p>
+     * @param daoFactory the factory used to get database connections
      */
     EmployeeDAO(DAOFactory daoFactory) {
 
@@ -40,10 +46,10 @@ public class EmployeeDAO {
     }
 
     /**
-     * Finds and returns an Employee using a numeric employee ID.
-     *
+     * <p>Finds and returns an Employee using a numeric employee ID.</p>
      * @param id employee ID
      * @return Employee object if found, otherwise null
+     * @throws DAOException if a database error occurs
      */
     public Employee find(int id) {
 
@@ -204,9 +210,10 @@ public class EmployeeDAO {
     }
 
     /**
-     * Finds and returns an Employee using a Badge object.
-     *
-     * 
+     * <p>Finds and returns an Employee using a Badge object.</p>
+     * @param badge the employee's badge
+     * @return the matching employee, or null if none is found
+     * @throws DAOException if a database error occurs
      */
     public Employee find(Badge badge) {
 
@@ -296,12 +303,16 @@ public class EmployeeDAO {
     }
 
     /**
-     * Converts the numeric employee type stored in MySQL
-     * into the EmployeeType enum used by Java.
+     * <p>Converts the numeric employee type stored in MySQL
+     * into the EmployeeType enum used by Java.</p>
      *
      * Database values verified:
      * 0 = Temporary / Part-Time
      * 1 = Full-Time
+     * 
+     * @param id the employee type ID
+     * @return the matching employee type
+     * @throws IllegalArgumentException if the ID is not 0 or 1
      */
     private EmployeeType getEmployeeType(int id) {
 

@@ -1,5 +1,9 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import edu.jsu.mcis.cs310.tas_fa26.*;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
@@ -9,17 +13,30 @@ import java.math.RoundingMode;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.TreeMap;
-import com.github.cliftonlabs.json_simple.Jsoner;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.Locale;
 
+/**
+ * <p>Utility methods for calculating punch totals and encoding punches
+ * as JSON.</p>
+ * @author Dhanraj Sah, Mohammad Shazadul Hasan, Kunal Khadka, Gaurav Duwedi, Jamal Stone
+ */
 
 public final class DAOUtility {
+    
+    /**
+     * <p>Prevents this utility class from being instantiated.</p>
+     */
      private DAOUtility() {
     }
 
 
+     /**
+     * <p>Calculates the total minutes worked in a list of adjusted punches,
+     * subtracting the lunch duration if no lunch was clocked out and the
+     * shift rules require it.</p>
+     * @param dailypunchlist the adjusted punches for one day
+     * @param shift the shift whose rules are applied
+     * @return the total minutes worked
+     */
     public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist,Shift shift) {
 
         if (dailypunchlist == null || dailypunchlist.isEmpty()
@@ -89,6 +106,16 @@ public final class DAOUtility {
         return Math.max(totalMinutes, 0);
     }
         
+    
+        /**
+        * <p>Calculates the absenteeism percentage for a pay period, based on
+        * the minutes worked compared to the minutes scheduled.</p>
+        * @param punchlist the adjusted punches for the pay period
+        * @param shift the shift whose rules are applied
+        * @return the absenteeism percentage, rounded to two decimal places
+        * @throws IllegalArgumentException if the shift is null or the scheduled
+        * minutes are not positive
+        */
         public static BigDecimal calculateAbsenteeism(ArrayList<Punch> punchlist, Shift shift) {
 
         if (shift == null) {
@@ -120,11 +147,9 @@ public final class DAOUtility {
 
         int accruedMinutes = 0;
 
-        for (Map.Entry<LocalDate, ArrayList<Punch>> entry
-        : dailyPunches.entrySet()) {
+        for (Map.Entry<LocalDate, ArrayList<Punch>> entry: dailyPunches.entrySet()) {
 
         int dailyMinutes = calculateTotalMinutes(entry.getValue(), shift);
-
     accruedMinutes += dailyMinutes;
     }
         BigDecimal missedMinutes = BigDecimal.valueOf(
@@ -132,132 +157,90 @@ public final class DAOUtility {
 
         return missedMinutes.multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(scheduledMinutes),2,RoundingMode.HALF_UP);
     }
+        
+        /**
+        * <p>Encodes a list of adjusted punches as a JSON string.</p>
+        * @param punchlist the adjusted punches to encode
+        * @return the JSON string
+        */
+        public static String getPunchListAsJSON(ArrayList<Punch> punchlist) {
 
-public static String getPunchListAsJSON(ArrayList<Punch> punchlist) {
+        ArrayList<HashMap<String, String>> jsonPunches = new ArrayList<>();
 
-    // Store the punches in their original order
-    ArrayList<HashMap<String, String>> punches = new ArrayList<>();
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss",
+                        java.util.Locale.ENGLISH);
 
-    // Format timestamps to match the expected JSON
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
-            "EEE MM/dd/yyyy HH:mm:ss", Locale.ENGLISH);
+        for (Punch punch : punchlist) {
 
-    // Convert each punch into a HashMap
-    for (Punch punch : punchlist) {
+            HashMap<String, String> jsonPunch = new HashMap<>();
 
-        HashMap<String, String> punchData = new HashMap<>();
+            jsonPunch.put("originaltimestamp",
+                    punch.getOriginaltimestamp().format(formatter).toUpperCase(
+                            java.util.Locale.ENGLISH));
 
-        punchData.put("id",
-                String.valueOf(punch.getId()));
+            jsonPunch.put("badgeid", punch.getBadge().getId());
 
-        punchData.put("terminalid",
-                String.valueOf(punch.getTerminalid()));
+            jsonPunch.put("adjustedtimestamp",
+                    punch.getAdjustedtimestamp().format(formatter).toUpperCase(
+                            java.util.Locale.ENGLISH));
 
-        punchData.put("badgeid",
-                punch.getBadge().getId());
+            jsonPunch.put("adjustmenttype",
+                    punch.getAdjustmenttype().toString());
 
-        punchData.put("originaltimestamp",
-                punch.getOriginaltimestamp()
-                        .format(formatter)
-                        .toUpperCase(Locale.ENGLISH));
+            jsonPunch.put("terminalid",
+                    String.valueOf(punch.getTerminalid()));
 
-        punchData.put("adjustedtimestamp",
-                punch.getAdjustedtimestamp()
-                        .format(formatter)
-                        .toUpperCase(Locale.ENGLISH));
+            jsonPunch.put("id", String.valueOf(punch.getId()));
 
-        punchData.put("punchtype",
-                punch.getPunchtype().toString());
+            jsonPunch.put("punchtype", punch.getPunchtype().toString());
 
-        punchData.put("adjustmenttype",
-                punch.getAdjustmenttype().toString());
+            jsonPunches.add(jsonPunch);
+        }
 
-        punches.add(punchData);
+        return Jsoner.serialize(jsonPunches);
     }
 
-    // Return the JSON array as a String
-    return Jsoner.serialize(punches);
-}
+     /**
+     * <p>Encodes a list of adjusted punches for a pay period as a JSON
+     * string, along with the total minutes and absenteeism percentage.</p>
+     * @param punchlist the adjusted punches for the pay period
+     * @param shift the shift whose rules are applied
+     * @return the JSON string
+     */
+    public static String getPunchListPlusTotalsAsJSON(
+            ArrayList<Punch> punchlist, Shift shift) {
 
-public static String getPunchListPlusTotalsAsJSON(
-        ArrayList<Punch> punchlist, Shift shift) {
+        JsonObject json = new JsonObject();
 
-    // Create the main JSON structure
-    HashMap<String, Object> json = new HashMap<>();
+        int totalMinutes = 0;
+        Map<LocalDate, ArrayList<Punch>> dailyPunches = new TreeMap<>();
 
-    // Store individual punches in their original order
-    ArrayList<HashMap<String, String>> punches = new ArrayList<>();
+        for (Punch punch : punchlist) {
+            LocalDate date = punch.getAdjustedtimestamp().toLocalDate();
 
-    // Format timestamps for the JSON output
-    DateTimeFormatter formatter =
-            DateTimeFormatter.ofPattern(
-                    "EEE MM/dd/yyyy HH:mm:ss", Locale.ENGLISH);
+            dailyPunches.computeIfAbsent(
+                    date, key -> new ArrayList<>()).add(punch);
+        }
 
-    // Group punches by date to calculate daily working minutes
-    Map<LocalDate, ArrayList<Punch>> dailyPunches = new TreeMap<>();
+        for (ArrayList<Punch> dailyList : dailyPunches.values()) {
+            totalMinutes += calculateTotalMinutes(dailyList, shift);
+        }
 
-    for (Punch punch : punchlist) {
+        BigDecimal absenteeism =
+                calculateAbsenteeism(punchlist, shift);
 
-        // Create a map for each punch
-        HashMap<String, String> punchData = new HashMap<>();
+        json.put("absenteeism", absenteeism.toPlainString() + "%");
+        json.put("totalminutes", totalMinutes);
 
-        punchData.put("id",
-                String.valueOf(punch.getId()));
+        try {
+            json.put("punchlist",
+                    Jsoner.deserialize(getPunchListAsJSON(punchlist)));
+        }
+        catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
-        punchData.put("terminalid",
-                String.valueOf(punch.getTerminalid()));
-
-        punchData.put("badgeid",
-                punch.getBadge().getId());
-
-        punchData.put("originaltimestamp",
-                punch.getOriginaltimestamp()
-                        .format(formatter)
-                        .toUpperCase(Locale.ENGLISH));
-
-        punchData.put("adjustedtimestamp",
-                punch.getAdjustedtimestamp()
-                        .format(formatter)
-                        .toUpperCase(Locale.ENGLISH));
-
-        punchData.put("punchtype",
-                punch.getPunchtype().toString());
-
-        punchData.put("adjustmenttype",
-                punch.getAdjustmenttype().toString());
-
-        // Add the punch to the JSON list
-        punches.add(punchData);
-
-        // Group punches by their adjusted dates
-        LocalDate date =
-                punch.getAdjustedtimestamp().toLocalDate();
-
-        dailyPunches.computeIfAbsent(
-                date, key -> new ArrayList<>()).add(punch);
+        return Jsoner.serialize(json);
     }
-
-    // Calculate total minutes for the pay period
-    int totalMinutes = 0;
-
-    for (ArrayList<Punch> dailyList : dailyPunches.values()) {
-        totalMinutes += calculateTotalMinutes(dailyList, shift);
-    }
-
-    // Calculate absenteeism percentage
-    BigDecimal absenteeism =
-            calculateAbsenteeism(punchlist, shift);
-
-    String absenteeismText =
-            absenteeism.setScale(2, RoundingMode.HALF_UP)
-                    .toPlainString() + "%";
-
-    // Populate the main JSON object
-    json.put("punchlist", punches);
-    json.put("totalminutes", totalMinutes);
-    json.put("absenteeism", absenteeismText);
-
-    // Convert the entire structure to a JSON string
-    return Jsoner.serialize(json);
-}
 }

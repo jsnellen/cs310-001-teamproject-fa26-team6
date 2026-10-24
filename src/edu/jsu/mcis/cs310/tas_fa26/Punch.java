@@ -2,18 +2,57 @@ package edu.jsu.mcis.cs310.tas_fa26;
 import java.time.LocalDateTime;
 
 /**
- *
+ *<p>Represents a single clock punch by an employee, 
+ * including its original and adjusted timestamps.</p>
  * @author Mohammad Shazadul Hasan
  */
 public class Punch{
+    
+    /**
+     * <p>The punch ID, or null if the punch has not been saved yet.</p>
+     */
     private final Integer id;
+    
+    /**
+     * <p>The ID of the terminal where the punch was made.</p>
+     */
     private final int terminalid;
+    
+    /**
+     * <p>The badge used to make the punch.</p>
+     */
     private final Badge badge;
+    
+    /**
+     * <p>The timestamp of the punch as it was recorded.</p>
+     */
     private final LocalDateTime originaltimestamp;
+    
+    /**
+     * <p>The type of punch event.</p>
+     */
     private final EventType punchtype;
+    
+    /**
+     * <p>The type of adjustment applied to the punch.</p>
+     */
     private PunchAdjustmentType adjustmenttype; // not fixed as interchangable
+    
+    /**
+     * <p>The timestamp after adjustment, or null if the punch has not been
+     * adjusted.</p>
+     */
     private LocalDateTime adjustedtimestamp;
     
+    /**
+     * <p>Creates a punch that already exists, 
+     * with a known ID and timestamp.</p>
+     * @param id the punch ID
+     * @param terminalid the terminal ID
+     * @param badge the badge used
+     * @param originaltimestamp the recorded timestamp
+     * @param punchtype the type of punch event
+     */
     public Punch(int id, int terminalid, Badge badge, LocalDateTime originaltimestamp, EventType punchtype) {
     // setters
     this.id = id;
@@ -25,40 +64,88 @@ public class Punch{
     this.adjustmenttype = PunchAdjustmentType.NONE;
     }
     // second constructor 
+    /**
+     * <p>Creates a new punch with no ID, timestamped with the current
+     * date and time.</p>
+     * @param terminalid the terminal ID
+     * @param badge the badge used
+     * @param punchtype the type of punch event
+     */
     public Punch(int terminalid, Badge badge, EventType punchtype) {
         this.id = null;
         this.terminalid = terminalid;
         this.badge = badge;
-        this.originaltimestamp = LocalDateTime.now();
+        this.originaltimestamp = LocalDateTime.now().withNano(0);
         this.punchtype = punchtype;
         this.adjustedtimestamp = null;
         this.adjustmenttype = PunchAdjustmentType.NONE;
     }
     // getters
+    
+    /**
+     * <p>Gets the punch ID.</p>
+     * @return the punch ID
+     */
     public int getId(){
     return id;
     }
+    
+    /**
+     * <p>Gets the terminal ID.</p>
+     * @return the terminal ID
+     */
     public int getTerminalid(){
         return terminalid;
     }
+    
+    /**
+     * <p>Gets the badge used for the punch.</p>
+     * @return the badge
+     */
     public Badge getBadge(){
         return badge;
     }
+    
+    /**
+     * <p>Gets the original timestamp.</p>
+     * @return the original timestamp
+     */
     public LocalDateTime getOriginaltimestamp(){
         return originaltimestamp;
     }
+    
+    /**
+     * <p>Gets the punch type.</p>
+     * @return the punch type
+     */
     public EventType getPunchtype(){
         return punchtype;
     }
     // adjustment getters
+    /**
+     * <p>Gets the adjusted timestamp.</p>
+     * @return the adjusted timestamp, 
+     * or null if the punch has not been adjusted
+     */
     public LocalDateTime getAdjustedtimestamp(){
         return adjustedtimestamp;
     }
 
+    /**
+     * <p>Gets the adjustment type.</p>
+     * @return the adjustment type
+     */
     public PunchAdjustmentType getAdjustmenttype(){
         return adjustmenttype;
     }
+    
     // printOriginal() portion to print statement for time
+    /**
+     * <p>Returns the original punch as a string, 
+     * showing the badge ID,
+     * punch type, day, date, and time.</p>
+     * @return the formatted original punch
+     */
     public String printOriginal(){
         String day = originaltimestamp.getDayOfWeek().toString().substring(0, 3);
         String month = String.format("%02d", originaltimestamp.getMonthValue());
@@ -74,6 +161,12 @@ public class Punch{
     }
     
     // getters
+    /**
+     * <p>Returns the adjusted punch as a string, 
+     * showing the badge ID,
+     * punch type, day, date, time, and adjustment type.</p>
+     * @return the formatted adjusted punch
+     */
     public String printAdjusted(){
         String day = adjustedtimestamp.getDayOfWeek().toString().substring(0, 3);
         String date = String.format("%02d/%02d/%04d",
@@ -90,6 +183,12 @@ public class Punch{
                 + " (" + adjustmenttype + ")";
     }
     
+    /**
+     * <p>Adjusts this punch according to the rules of the given shift
+     * (grace period, dock penalty, lunch break, and rounding interval),
+     * Sets the adjusted timestamp and the adjustment type.</p>
+     * @param s the shift whose rules are applied
+     */
     public void adjust(Shift s){
         LocalDateTime t = originaltimestamp;
 
@@ -181,6 +280,14 @@ public class Punch{
             adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
         }
     }
+    
+    /**
+     * <p>Rounds a timestamp to the nearest multiple of the given interval
+     * and clears the seconds.</p>
+     * @param t the timestamp to round
+     * @param interval the rounding interval in minutes
+     * @return the rounded timestamp
+     */
     private LocalDateTime round(LocalDateTime t, int interval){
         // ataining minutes
         int minute = t.getMinute();
@@ -203,6 +310,11 @@ public class Punch{
 
         return t.withMinute(minute).withSecond(0).withNano(0);
     }
+    
+    /**
+     * <p>Returns the original punch as a string.</p>
+     * @return the same value as {@link #printOriginal()}
+     */
     @Override
     public String toString(){
         return printOriginal();

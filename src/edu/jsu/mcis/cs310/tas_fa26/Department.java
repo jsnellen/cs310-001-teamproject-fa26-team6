@@ -1,21 +1,32 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package edu.jsu.mcis.cs310.tas_fa26;
 
 /**
- *
+ *<p>Represents a department and the terminal assigned to it.</p>
  * @author kunal
  */
 
 public class Department {
     
     // variables
+    /**
+     * <p>The unique ID of the department
+     * and the ID of the terminal assigned to the
+     * department.</p>
+     */
     private final int id, terminalid;
+    
+    /**
+     * <p>The name of the department.</p>
+     */
     private final String description;
     
     // constructor
+    /**
+     * <p>Creates a department.</p>
+     * @param id the department ID
+     * @param description the department name
+     * @param terminalid the ID of the department's terminal
+     */
     public Department (int id, String description, int terminalid) {
         this.id = id;
         this.description = description;
@@ -23,18 +34,35 @@ public class Department {
     }
     
     // getters
+    /**
+     * <p>Gets the department ID.</p>
+     * @return the department ID
+     */
     public int getId() {
         return id;
     }
     
+    /**
+     * <p>Gets the department name.</p>
+     * @return the department name
+     */
     public String getDescription() {
         return description;
     }
     
+    /**
+     * <p>Gets the terminal ID.</p>
+     * @return the terminal ID
+     */
     public int getTerminalId() {
         return terminalid;
     }
     
+    /**
+     * <p>Returns the department ID, name and terminal ID
+     * as a string.</p>
+     * @return the formatted string
+     */
     @Override
     public String toString() {
         // expected: "#1 (Assembly), Terminal ID: 103"

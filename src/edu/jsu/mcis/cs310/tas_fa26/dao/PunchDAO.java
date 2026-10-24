@@ -1,10 +1,5 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
-
-/*
-Author: Mohammad Shazadul Hasan
-
-*/
 import edu.jsu.mcis.cs310.tas_fa26.Employee;
 import edu.jsu.mcis.cs310.tas_fa26.Department;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
@@ -16,18 +11,47 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.time.LocalDate;
 
+/**
+ * <p>Handles database operations for {@link Punch} objects.</p>
+ * @author Mohammad Shazadul Hasan
+ */
+
 public class PunchDAO {
 
+    /**
+     * <p>The SQL query used to find a punch by ID.</p>
+     */
     private static final String QUERY_FIND = "SELECT event.id, event.terminalid, event.badgeid, event.timestamp, eventtype.description " + "FROM event JOIN eventtype ON event.eventtypeid = eventtype.id WHERE event.id = ?";
+    
+    /**
+     * <p>The SQL query used to insert a new punch.</p>
+     */
     private static final String QUERY_CREATE = "INSERT INTO event (terminalid, badgeid, timestamp, eventtypeid) VALUES (?, ?, ?, ?)";
+    
+    /**
+     * <p>The SQL query used to find an event type ID by its description.</p>
+     */
     private static final String QUERY_FIND_EVENT_TYPE = "SELECT id FROM eventtype WHERE description = ?";
 
+    /**
+     * <p>The factory used to get database connections and other DAOs.</p>
+     */
     private final DAOFactory daoFactory;
 
+    /**
+     * <p>Creates a PunchDAO.</p>
+     * @param daoFactory the factory used to get database connections
+     */
     PunchDAO(DAOFactory daoFactory) {
         this.daoFactory = daoFactory;
     }
 
+    /**
+     * <p>Finds a punch by its ID.</p>
+     * @param id the punch ID
+     * @return the matching punch, or null if none is found
+     * @throws DAOException if a database error occurs
+     */
     public Punch find(int id) {
 
         Punch punch = null;
@@ -91,6 +115,14 @@ public class PunchDAO {
         return punch;
     }
 
+    /**
+     * <p>Saves a new punch to the database. The punch is only saved if its
+     * terminal ID is 0 or matches the terminal of the employee's
+     * department.</p>
+     * @param punch the punch to save
+     * @return the ID of the new punch, or 0 if it was not saved
+     * @throws DAOException if a database error occurs
+     */
     public int create(Punch punch) {
 
         PreparedStatement ps = null;
@@ -192,6 +224,14 @@ public class PunchDAO {
         return id;
     }
 
+    /**
+     * <p>Lists a badge's punches for one date, in time order. If the next
+     * day's first punch is a clock-out or time-out, it is included too.</p>
+     * @param badge the badge to list punches for
+     * @param date the date to list
+     * @return the list of punches
+     * @throws DAOException if a database error occurs
+     */
     public ArrayList<Punch> list(Badge badge, LocalDate date) {
 
     ArrayList<Punch> punches = new ArrayList<>();
@@ -284,73 +324,69 @@ public class PunchDAO {
     }
 
     return punches;
-}
-
-public ArrayList<Punch> list(Badge badge, LocalDate begin, LocalDate end) {
+    }
+    
+    /**
+     * <p>Lists a badge's punches between two dates, in time order.</p>
+     * @param badge the badge to list punches for
+     * @param begin the first date to include
+     * @param end the last date to include
+     * @return the list of punches
+     * @throws DAOException if a database error occurs
+     */
+    public ArrayList<Punch> list(Badge badge, LocalDate begin, LocalDate end) {
 
     ArrayList<Punch> punches = new ArrayList<>();
 
-    String sql = "SELECT event.id, event.terminalid, "
-            + "event.badgeid, event.timestamp, eventtype.description "
-            + "FROM event "
-            + "JOIN eventtype ON event.eventtypeid = eventtype.id "
+    String sql = "SELECT event.id, event.terminalid, event.badgeid, "
+            + "event.timestamp, eventtype.description "
+            + "FROM event JOIN eventtype "
+            + "ON event.eventtypeid = eventtype.id "
             + "WHERE event.badgeid = ? "
-            + "AND event.timestamp >= ? "
-            + "AND event.timestamp < ? "
-            + "ORDER BY event.timestamp ASC, event.id ASC";
+            + "AND DATE(event.timestamp) >= ? "
+            + "AND DATE(event.timestamp) <= ? "
+            + "ORDER BY event.timestamp ASC";
 
-    try {
-        Connection conn = daoFactory.getConnection();
+    try (Connection conn = daoFactory.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, badge.getId());
+        ps.setDate(2, java.sql.Date.valueOf(begin));
+        ps.setDate(3, java.sql.Date.valueOf(end));
 
-            ps.setString(1, badge.getId());
-            ps.setTimestamp(2,
-                    Timestamp.valueOf(begin.atStartOfDay()));
-            ps.setTimestamp(3,
-                    Timestamp.valueOf(end.plusDays(1).atStartOfDay()));
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
 
-            try (ResultSet rs = ps.executeQuery()) {
+                int id = rs.getInt("id");
+                int terminalid = rs.getInt("terminalid");
+                String badgeid = rs.getString("badgeid");
 
-                while (rs.next()) {
+                Badge b = daoFactory.getBadgeDAO().find(badgeid);
 
-                    int id = rs.getInt("id");
-                    int terminalid = rs.getInt("terminalid");
-                    String badgeid = rs.getString("badgeid");
+                LocalDateTime timestamp =
+                        rs.getTimestamp("timestamp").toLocalDateTime();
 
-                    Badge b = daoFactory.getBadgeDAO().find(badgeid);
+                String description = rs.getString("description");
 
-                    LocalDateTime timestamp =
-                            rs.getTimestamp("timestamp")
-                              .toLocalDateTime();
+                EventType type;
 
-                    String description = rs.getString("description");
-
-                    EventType type;
-
-                    if (description.equals("Clock-In Punch")) {
-                        type = EventType.CLOCK_IN;
-                    }
-                    else if (description.equals("Clock-Out Punch")) {
-                        type = EventType.CLOCK_OUT;
-                    }
-                    else {
-                        type = EventType.TIME_OUT;
-                    }
-
-                    Punch punch = new Punch(
-                            id, terminalid, b, timestamp, type);
-
-                    punches.add(punch);
+                if (description.equals("Clock-In Punch")) {
+                    type = EventType.CLOCK_IN;
+                } else if (description.equals("Clock-Out Punch")) {
+                    type = EventType.CLOCK_OUT;
+                } else {
+                    type = EventType.TIME_OUT;
                 }
+
+                punches.add(new Punch(
+                        id, terminalid, b, timestamp, type));
             }
         }
 
-    }
-    catch (SQLException e) {
+    } catch (SQLException e) {
         throw new DAOException(e.getMessage());
     }
 
-    return punches;
-}
+return punches;
+}    
 }
