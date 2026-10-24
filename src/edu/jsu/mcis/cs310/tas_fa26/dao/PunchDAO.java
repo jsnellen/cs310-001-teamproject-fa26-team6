@@ -2,9 +2,9 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 
 /**
-* <p>Handles database operations for {@link Punch} objects.</p>
-* @ author: Mohammad Shazadul Hasan
-*/
+ * <p>Handles database operations for {@link Punch} objects.</p>
+ * @author: Mohammad Shazadul Hasan
+ */
 
 import edu.jsu.mcis.cs310.tas_fa26.Employee;
 import edu.jsu.mcis.cs310.tas_fa26.Department;

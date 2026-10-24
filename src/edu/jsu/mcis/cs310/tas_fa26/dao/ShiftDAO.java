@@ -6,19 +6,41 @@ import java.util.Map;
 import java.sql.*;
 
 /**
- *
+ * <p>Handles database operations for {@link Shift} objects.</p>
  * @author Mohammad Shazadul Hasan
  */
 public class ShiftDAO {
+    
+    /**
+     * <p>The SQL query used to find a shift by ID.</p>
+     */
     private static final String QUERY_FIND =
         "SELECT id, description, shiftstart, shiftstop, roundinterval, graceperiod, dockpenalty, lunchstart, lunchstop, lunchthreshold FROM shift WHERE id = ?";
+    
+    /**
+     * <p>The SQL query used to find an employee's shift ID by badge ID.</p>
+     */
     private static final String QUERY_FIND_BY_BADGE = "SELECT shiftid FROM employee WHERE badgeid = ?";
     
+    /**
+     * <p>The factory used to get database connections.</p>
+     */
     private final DAOFactory daoFactory;
      
+    /**
+     * <p>Creates a ShiftDAO.</p>
+     * @param daoFactory the factory used to get database connections
+     */
     ShiftDAO(DAOFactory daoFactory){
         this.daoFactory = daoFactory;
     }
+    
+    /**
+     * <p>Finds a shift by its ID.</p>
+     * @param id the shift ID
+     * @return the matching shift, or null if none is found
+     * @throws DAOException if a database error occurs
+     */
     public Shift find(int id) {
         Shift shift = null;
         
@@ -68,6 +90,13 @@ public class ShiftDAO {
 
         return shift;
     }
+    
+    /**
+     * <p>Finds the shift assigned to the employee with the given badge.</p>
+     * @param badge the employee's badge
+     * @return the employee's shift
+     * @throws DAOException if a database error occurs
+     */
     public Shift find(Badge badge) {
         int shiftid = 0;
         PreparedStatement ps = null;
