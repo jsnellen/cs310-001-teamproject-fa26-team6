@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 
 /**
- * <p>Handles database operations for Absenteeism records.</p>
+ * <p>Handles database operations for {@link Absenteeism} records.</p>
  * @author Mohammad
  */
 public class AbsenteeismDAO {
