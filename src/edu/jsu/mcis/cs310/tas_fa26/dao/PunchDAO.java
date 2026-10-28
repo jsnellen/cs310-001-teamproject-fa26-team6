@@ -3,7 +3,6 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 import edu.jsu.mcis.cs310.tas_fa26.Employee;
 import edu.jsu.mcis.cs310.tas_fa26.Department;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
-import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import edu.jsu.mcis.cs310.tas_fa26.EventType;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
 import java.time.LocalDateTime;

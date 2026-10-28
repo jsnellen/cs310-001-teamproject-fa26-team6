@@ -13,6 +13,8 @@ import java.math.RoundingMode;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.HashMap;
+import com.github.cliftonlabs.json_simple.Jsoner;
 
 /**
  * <p>Utility methods for calculating punch totals and encoding punches
@@ -242,5 +244,6 @@ public final class DAOUtility {
         }
 
         return Jsoner.serialize(json);
-    }
+
+}
 }
