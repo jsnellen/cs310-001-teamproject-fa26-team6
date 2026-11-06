@@ -335,18 +335,34 @@ public class Punch implements Jsonable {
         return printOriginal();
     }
 
-    /** Returns this punch as JSON, including the nested badge. */
+    /**
+ * Converts this punch into a JSON string, including
+ * the badge, event type, timestamps, and adjustment details.
+ *
+ * @return the JSON representation of this punch
+ */
     @Override
     public String toJson() {
         return Jsoner.serialize(toJsonObject());
     }
 
-    /** Writes the punch JSON to a Writer. */
+    /**
+ * Writes the JSON representation of this punch
+ * to the specified Writer.
+ *
+ * @param writable the Writer receiving the JSON
+ * @throws IOException if an error occurs while writing
+ */
     @Override
     public void toJson(Writer writable) throws IOException {
         toJsonObject().toJson(writable);
     }
 
+    /**
+ * Creates a JSON object containing the punch information.
+ *
+ * @return the JSON object representing this punch
+ */
     private JsonObject toJsonObject() {
         DateTimeFormatter format = DateTimeFormatter.ofPattern(
                 "EEE MM/dd/yyyy HH:mm:ss", Locale.ENGLISH);

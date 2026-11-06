@@ -85,19 +85,34 @@ public class DailySchedule implements Jsonable {
     /** @return the shift duration in minutes */
     public int getshiftduration() { return shiftduration; }
 
-    /** Returns this daily schedule as a JSON string. */
+    /**
+ * Converts this daily schedule into a JSON string.
+ *
+ * @return the JSON representation of this daily schedule
+ */
     @Override
     public String toJson() {
         return Jsoner.serialize(toJsonObject());
     }
 
-    /** Writes this daily schedule as JSON for nested serialization. */
+    /**
+ * Writes the JSON representation of this daily schedule
+ * to the specified Writer.
+ *
+ * @param writable the Writer receiving the JSON
+ * @throws IOException if an error occurs while writing
+ */
     @Override
     public void toJson(Writer writable) throws IOException {
         toJsonObject().toJson(writable);
     }
 
-    /** Builds the JSON data expected by the Version 2 serialization tests. */
+    /**
+ * Creates a JSON object containing the daily schedule's
+ * shift times, lunch times, and adjustment settings.
+ *
+ * @return the JSON object representing this daily schedule
+ */
     private JsonObject toJsonObject() {
         DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
         JsonObject json = new JsonObject();
