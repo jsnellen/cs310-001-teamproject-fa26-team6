@@ -1,56 +1,60 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 /**
  * Stores the shift and lunch schedule for a single day.
  * @author kunal
  */
-public class DailySchedule {
-    
+public class DailySchedule implements Jsonable {
+
     private final LocalTime shiftstart;
     private final LocalTime shiftstop;
     private final LocalTime lunchstart;
     private final LocalTime lunchstop;
-    
+
     private final int roundinterval;
     private final int graceperiod;
     private final int dockpenalty;
     private final int lunchthreshold;
-    
+
     private final int lunchduration;
     private final int shiftduration;
-    
+
     /**
      * Creates a daily schedule using values from the database.
      * Shift and lunch durations are calculated from
      * the start and stop times.
      * @param data map containing the schedule values
      */
-    
     public DailySchedule(Map<String, String> data) {
-        
+
         roundinterval = Integer.parseInt(data.get("roundinterval"));
         graceperiod = Integer.parseInt(data.get("graceperiod"));
         dockpenalty = Integer.parseInt(data.get("dockpenalty"));
         lunchthreshold = Integer.parseInt(data.get("lunchthreshold"));
-        
+
         shiftstart = LocalTime.parse(data.get("shiftstart"));
         shiftstop = LocalTime.parse(data.get("shiftstop"));
         lunchstart = LocalTime.parse(data.get("lunchstart"));
         lunchstop = LocalTime.parse(data.get("lunchstop"));
-        
+
         lunchduration = (lunchstop.getHour() * 60 + lunchstop.getMinute())
                 - (lunchstart.getHour() * 60 + lunchstart.getMinute())
-                + (lunchstop.isBefore(lunchstart) ? 24 * 60 :0);
-        
+                + (lunchstop.isBefore(lunchstart) ? 24 * 60 : 0);
+
         shiftduration = (shiftstop.getHour() * 60 + shiftstop.getMinute())
                 - (shiftstart.getHour() * 60 + shiftstart.getMinute())
                 + (shiftstop.isBefore(shiftstart) ? 24 * 60 : 0);
-        
     }
-    
+
     /** @return the shift start time */
     public LocalTime getshiftstart() { return shiftstart; }
 
@@ -80,4 +84,31 @@ public class DailySchedule {
 
     /** @return the shift duration in minutes */
     public int getshiftduration() { return shiftduration; }
+
+    /** Returns this daily schedule as a JSON string. */
+    @Override
+    public String toJson() {
+        return Jsoner.serialize(toJsonObject());
+    }
+
+    /** Writes this daily schedule as JSON for nested serialization. */
+    @Override
+    public void toJson(Writer writable) throws IOException {
+        toJsonObject().toJson(writable);
+    }
+
+    /** Builds the JSON data expected by the Version 2 serialization tests. */
+    private JsonObject toJsonObject() {
+        DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss");
+        JsonObject json = new JsonObject();
+        json.put("shiftstart", shiftstart.format(timeFormat));
+        json.put("shiftstop", shiftstop.format(timeFormat));
+        json.put("lunchstart", lunchstart.format(timeFormat));
+        json.put("lunchstop", lunchstop.format(timeFormat));
+        json.put("roundinterval", roundinterval);
+        json.put("graceperiod", graceperiod);
+        json.put("dockpenalty", dockpenalty);
+        json.put("lunchthreshold", lunchthreshold);
+        return json;
+    }
 }

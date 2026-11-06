@@ -21,12 +21,12 @@ public class PunchDAO {
      * <p>The SQL query used to find a punch by ID.</p>
      */
     private static final String QUERY_FIND = "SELECT event.id, event.terminalid, event.badgeid, event.timestamp, eventtype.description " + "FROM event JOIN eventtype ON event.eventtypeid = eventtype.id WHERE event.id = ?";
-    
+
     /**
      * <p>The SQL query used to insert a new punch.</p>
      */
     private static final String QUERY_CREATE = "INSERT INTO event (terminalid, badgeid, timestamp, eventtypeid) VALUES (?, ?, ?, ?)";
-    
+
     /**
      * <p>The SQL query used to find an event type ID by its description.</p>
      */
@@ -78,9 +78,9 @@ public class PunchDAO {
 
                 EventType punchtype;
 
-                if (eventdescription.equals("Clock-In Punch")) {
+                if (eventdescription.equals("Clock In")) {
                     punchtype = EventType.CLOCK_IN;
-                } else if (eventdescription.equals("Clock-Out Punch")) {
+                } else if (eventdescription.equals("Clock Out")) {
                     punchtype = EventType.CLOCK_OUT;
                 } else {
                     punchtype = EventType.TIME_OUT;
@@ -130,7 +130,7 @@ public class PunchDAO {
 
         try {
             Connection conn = daoFactory.getConnection();
-            
+
             int terminalId = punch.getTerminalid();
             Badge badge = punch.getBadge();
 
@@ -143,7 +143,7 @@ public class PunchDAO {
             boolean authorized = (terminalId == 0) || (terminalId == dept.getTerminalId());
 
             if (!authorized) {
-                return 0;   // unauthorized → do NOT insert
+                return 0;   // unauthorized ΓåÆ do NOT insert
             }
 
 
@@ -165,11 +165,11 @@ public class PunchDAO {
                 String description;
 
                 if (punch.getPunchtype() == EventType.CLOCK_IN) {
-                    description = "Clock-In Punch";
+                    description = "Clock In";
                 } else if (punch.getPunchtype() == EventType.CLOCK_OUT) {
-                    description = "Clock-Out Punch";
+                    description = "Clock Out";
                 } else {
-                    description = "Clock Time Out";
+                    description = "Time Out";
                 }
 
                 eventTypePS.setString(1, description);
@@ -265,10 +265,10 @@ public class PunchDAO {
 
             EventType type;
 
-            if (desc.equals("Clock-In Punch")) {
+            if (desc.equals("Clock In")) {
                 type = EventType.CLOCK_IN;
             }
-            else if (desc.equals("Clock-Out Punch")) {
+            else if (desc.equals("Clock Out")) {
                 type = EventType.CLOCK_OUT;
             }
             else {
@@ -295,7 +295,7 @@ public class PunchDAO {
 
             String desc = rs2.getString("description");
 
-            if (desc.equals("Clock-Out Punch") || desc.equals("Time Out Punch")) {
+            if (desc.equals("Clock Out") || desc.equals("Time Out")) {
 
                 int id = rs2.getInt("id");
                 int terminalid = rs2.getInt("terminalid");
@@ -305,7 +305,7 @@ public class PunchDAO {
 
                 LocalDateTime ts = rs2.getTimestamp("timestamp").toLocalDateTime();
 
-                EventType type = desc.equals("Clock-Out Punch")
+                EventType type = desc.equals("Clock Out")
                                  ? EventType.CLOCK_OUT
                                  : EventType.TIME_OUT;
 
@@ -324,7 +324,7 @@ public class PunchDAO {
 
     return punches;
     }
-    
+
     /**
      * <p>Lists a badge's punches between two dates, in time order.</p>
      * @param badge the badge to list punches for
@@ -369,9 +369,9 @@ public class PunchDAO {
 
                 EventType type;
 
-                if (description.equals("Clock-In Punch")) {
+                if (description.equals("Clock In")) {
                     type = EventType.CLOCK_IN;
-                } else if (description.equals("Clock-Out Punch")) {
+                } else if (description.equals("Clock Out")) {
                     type = EventType.CLOCK_OUT;
                 } else {
                     type = EventType.TIME_OUT;
@@ -387,5 +387,5 @@ public class PunchDAO {
     }
 
 return punches;
-}    
+}
 }
