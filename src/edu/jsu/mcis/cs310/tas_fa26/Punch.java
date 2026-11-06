@@ -191,12 +191,19 @@ public class Punch{
      */
     public void adjust(Shift s){
         LocalDateTime t = originaltimestamp;
+        // Use the schedule for the day of this punch, including overrides.
+        DailySchedule daily = s.getDailySchedule(t.getDayOfWeek());
+        int interval = daily.getroundinterval();
+        // Some day-off records may not specify an interval.
+        if (interval <= 0) {
+            interval = s.getroundinterval();
+        }
 
         int time = t.getHour() * 60 + t.getMinute();
-        int start = s.getshiftstart().getHour() * 60 + s.getshiftstart().getMinute();
-        int stop = s.getshiftstop().getHour() * 60 + s.getshiftstop().getMinute();
-        int lunchStart = s.getlunchstart().getHour() * 60 + s.getlunchstart().getMinute();
-        int lunchStop = s.getlunchstop().getHour() * 60 + s.getlunchstop().getMinute();
+        int start = daily.getshiftstart().getHour() * 60 + daily.getshiftstart().getMinute();
+        int stop = daily.getshiftstop().getHour() * 60 + daily.getshiftstop().getMinute();
+        int lunchStart = daily.getlunchstart().getHour() * 60 + daily.getlunchstart().getMinute();
+        int lunchStop = daily.getlunchstop().getHour() * 60 + daily.getlunchstop().getMinute();
         
         if (punchtype == EventType.TIME_OUT) {
             adjustedtimestamp = t;
@@ -204,10 +211,11 @@ public class Punch{
             return;
         }
 
-        // incase of weekends
-        if (t.getDayOfWeek().getValue() >= 6) {
-            adjustedtimestamp = round(t, s.getroundinterval());
-            if(t.getMinute() % s.getroundinterval() == 0 && t.getSecond() == 0) {
+        // Weekends and days off use interval rounding, not shift start/stop rules.
+        boolean dayOff = daily.getshiftstart().equals(daily.getshiftstop());
+        if (t.getDayOfWeek().getValue() >= 6 || dayOff) {
+            adjustedtimestamp = round(t, interval);
+            if(t.getMinute() % interval == 0 && t.getSecond() == 0) {
                 adjustmenttype = PunchAdjustmentType.NONE;
             }else{
                 adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
@@ -218,7 +226,7 @@ public class Punch{
         // clock in session
         if (punchtype == EventType.CLOCK_IN){
             // early clock in
-            if (time >= start - s.getroundinterval() && time <= start){
+            if (time >= start - interval && time <= start){
                 adjustedtimestamp = t.withHour(start / 60).withMinute(start % 60).withSecond(0).withNano(0);
                 adjustmenttype = PunchAdjustmentType.SHIFT_START;
                 return;
@@ -231,15 +239,15 @@ public class Punch{
                 return;
             }
 
-            if (time >= start && time <= start + s.getgraceperiod()){
+            if (time >= start && time <= start + daily.getgraceperiod()){
                 adjustedtimestamp = t.withHour(start / 60).withMinute(start % 60).withSecond(0).withNano(0);
                 adjustmenttype = PunchAdjustmentType.SHIFT_START;
                 return;
             }
 
             // dock penalty
-            if (time > start + s.getgraceperiod() && time <= start + s.getgraceperiod() + s.getdockpenalty()){
-                adjustedtimestamp = t.withHour((start + s.getdockpenalty()) / 60).withMinute((start + s.getdockpenalty()) % 60).withSecond(0).withNano(0);
+            if (time > start + daily.getgraceperiod() && time <= start + daily.getgraceperiod() + daily.getdockpenalty()){
+                adjustedtimestamp = t.withHour((start + daily.getdockpenalty()) / 60).withMinute((start + daily.getdockpenalty()) % 60).withSecond(0).withNano(0);
                 adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
                 return;
             }
@@ -253,30 +261,30 @@ public class Punch{
                 adjustmenttype = PunchAdjustmentType.LUNCH_START;
                 return;
             }
-            if (time >= stop && time <= stop + s.getroundinterval()){
+            if (time >= stop && time <= stop + interval){
                 adjustedtimestamp = t.withHour(stop / 60).withMinute(stop % 60).withSecond(0).withNano(0);
                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
                 return;
             }
-            if (time < stop && time >= stop - s.getgraceperiod()){
+            if (time < stop && time >= stop - daily.getgraceperiod()){
                 adjustedtimestamp = t.withHour(stop / 60).withMinute(stop % 60).withSecond(0).withNano(0);
                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
                 return;
             }
-            if (time >= stop - s.getgraceperiod() - s.getdockpenalty()
-                && time < stop - s.getgraceperiod()){
-                int dock = stop - s.getdockpenalty();
+            if (time >= stop - daily.getgraceperiod() - daily.getdockpenalty()
+                && time < stop - daily.getgraceperiod()){
+                int dock = stop - daily.getdockpenalty();
                 adjustedtimestamp = t.withHour(dock / 60).withMinute(dock % 60).withSecond(0).withNano(0);
                 adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
                 return;
             }
         }
 
-        if (t.getMinute() % s.getroundinterval() == 0) {
+        if (t.getMinute() % interval == 0) {
             adjustedtimestamp = t.withSecond(0).withNano(0);
             adjustmenttype = PunchAdjustmentType.NONE;
         } else{
-            adjustedtimestamp = round(t, s.getroundinterval());
+            adjustedtimestamp = round(t, interval);
             adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
         }
     }

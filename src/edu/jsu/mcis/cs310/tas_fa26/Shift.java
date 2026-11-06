@@ -1,8 +1,11 @@
-
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Represents a work shift and its default daily schedule.
@@ -15,6 +18,7 @@ public class Shift {
     private final int id;
     private final String description;
     private final DailySchedule defaultschedule;
+    private final Map<String, DailySchedule> schedule;
 
     /** Creates a shift from its ID, description, and daily schedule values. */
     public Shift(Map<String, String> data) {
@@ -23,6 +27,12 @@ public class Shift {
 
         // In Version 2, the shift times and rules belong to DailySchedule.
         this.defaultschedule = new DailySchedule(data);
+
+        // Create a separate default schedule for each business day.
+        this.schedule = new LinkedHashMap<>();
+        for (int day = 1; day <= 5; day++) {
+            schedule.put(Integer.toString(day), new DailySchedule(data));
+        }
     }
 
     public int getid() {
@@ -36,6 +46,24 @@ public class Shift {
     /** Returns the default schedule associated with this shift. */
     public DailySchedule getDefaultschedule() {
         return defaultschedule;
+    }
+
+    /** Returns the schedule for a day, or the default when no entry exists. */
+    public DailySchedule getDailySchedule(DayOfWeek day) {
+        Objects.requireNonNull(day, "day");
+        return schedule.getOrDefault(Integer.toString(day.getValue()), defaultschedule);
+    }
+
+    /** Returns the Monday-Friday schedule map without allowing external edits. */
+    public Map<String, DailySchedule> getSchedule() {
+        return Collections.unmodifiableMap(schedule);
+    }
+
+    /** Replaces one day's schedule with an override. */
+    public void setDailySchedule(DayOfWeek day, DailySchedule dailySchedule) {
+        Objects.requireNonNull(day, "day");
+        schedule.put(Integer.toString(day.getValue()),
+                Objects.requireNonNull(dailySchedule, "dailySchedule"));
     }
 
     // Keep these original methods for compatibility with earlier features.
