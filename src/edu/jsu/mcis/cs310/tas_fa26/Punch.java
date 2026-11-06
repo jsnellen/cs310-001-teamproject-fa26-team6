@@ -1,12 +1,19 @@
 package edu.jsu.mcis.cs310.tas_fa26;
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
  *<p>Represents a single clock punch by an employee, 
  * including its original and adjusted timestamps.</p>
  * @author Mohammad Shazadul Hasan
  */
-public class Punch{
+public class Punch implements Jsonable {
     
     /**
      * <p>The punch ID, or null if the punch has not been saved yet.</p>
@@ -327,4 +334,34 @@ public class Punch{
     public String toString(){
         return printOriginal();
     }
+
+    /** Returns this punch as JSON, including the nested badge. */
+    @Override
+    public String toJson() {
+        return Jsoner.serialize(toJsonObject());
+    }
+
+    /** Writes the punch JSON to a Writer. */
+    @Override
+    public void toJson(Writer writable) throws IOException {
+        toJsonObject().toJson(writable);
+    }
+
+    private JsonObject toJsonObject() {
+        DateTimeFormatter format = DateTimeFormatter.ofPattern(
+                "EEE MM/dd/yyyy HH:mm:ss", Locale.ENGLISH);
+        JsonObject json = new JsonObject();
+        json.put("id", id);
+        json.put("terminalid", terminalid);
+        json.put("eventtype", punchtype == null ? null : punchtype.toString());
+        json.put("badge", badge);
+        json.put("originaltimestamp", originaltimestamp == null
+                ? null : originaltimestamp.format(format));
+        json.put("adjustedtimestamp", adjustedtimestamp == null
+                ? null : adjustedtimestamp.format(format));
+        json.put("adjustmenttype", adjustmenttype == null
+                ? null : adjustmenttype.toString());
+        return json;
+    }
+
 }

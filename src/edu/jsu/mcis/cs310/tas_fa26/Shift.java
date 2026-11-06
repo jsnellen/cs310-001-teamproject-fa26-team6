@@ -1,5 +1,10 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Collections;
@@ -13,7 +18,7 @@ import java.util.Objects;
  *
  * @author Mohammad Shazadul Hasan
  */
-public class Shift {
+public class Shift implements Jsonable {
 
     private final int id;
     private final String description;
@@ -105,6 +110,27 @@ public class Shift {
 
     public int getshiftduration() {
         return defaultschedule.getshiftduration();
+    }
+
+    /** Returns this shift and its daily schedules as JSON. */
+    @Override
+    public String toJson() {
+        return Jsoner.serialize(toJsonObject());
+    }
+
+    /** Writes the shift as JSON, including nested DailySchedule objects. */
+    @Override
+    public void toJson(Writer writable) throws IOException {
+        toJsonObject().toJson(writable);
+    }
+
+    private JsonObject toJsonObject() {
+        JsonObject json = new JsonObject();
+        json.put("id", id);
+        json.put("description", description);
+        json.put("defaultschedule", defaultschedule);
+        json.put("schedule", schedule);
+        return json;
     }
 
     @Override
