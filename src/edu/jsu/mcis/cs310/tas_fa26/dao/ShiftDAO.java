@@ -15,7 +15,12 @@ public class ShiftDAO {
      * <p>The SQL query used to find a shift by ID.</p>
      */
     private static final String QUERY_FIND =
-        "SELECT id, description, shiftstart, shiftstop, roundinterval, graceperiod, dockpenalty, lunchstart, lunchstop, lunchthreshold FROM shift WHERE id = ?";
+        "SELECT s.id, s.description, d.shiftstart, d.shiftstop, "
+        + "d.roundinterval, d.graceperiod, d.dockpenalty, "
+        + "d.lunchstart, d.lunchstop, d.lunchthreshold "
+        + "FROM shift AS s "
+        + "JOIN dailyschedule AS d ON s.dailyscheduleid = d.id "
+        + "WHERE s.id = ?";
     
     /**
      * <p>The SQL query used to find an employee's shift ID by badge ID.</p>
