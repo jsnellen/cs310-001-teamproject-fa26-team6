@@ -5,6 +5,7 @@ import com.github.cliftonlabs.json_simple.Jsonable;
 import com.github.cliftonlabs.json_simple.Jsoner;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.zip.CRC32;
 
 /**
  * <p>Represents an employee badge.</p>
@@ -26,6 +27,13 @@ public class Badge implements Jsonable {
      */
     public Badge(String id, String description) {
         this.id = id;
+        this.description = description;
+    }
+    public Badge(String description) {
+        CRC32 crc = new CRC32();
+        crc.update(description.getBytes());
+
+        this.id = String.format("%08X", crc.getValue());
         this.description = description;
     }
 

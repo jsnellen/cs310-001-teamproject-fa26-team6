@@ -12,6 +12,11 @@ public class BadgeDAO {
      * <p>The SQL query used to find a badge by ID.</p>
      */
     private static final String QUERY_FIND = "SELECT * FROM badge WHERE id = ?";
+    private static final String QUERY_CREATE = "INSERT INTO badge (id, description) VALUES (?, ?)";
+
+    private static final String QUERY_UPDATE = "UPDATE badge SET description = ? WHERE id = ?";
+
+    private static final String QUERY_DELETE = "DELETE FROM badge WHERE id = ?";
 
     /**
      * <p>The factory used to get database connections.</p>
@@ -92,6 +97,70 @@ public class BadgeDAO {
 
         return badge;
 
+    }
+        public boolean create(Badge badge) {
+        boolean result = false;
+        try {
+            Connection conn = daoFactory.getConnection();
+            if (conn.isValid(0)) {
+                PreparedStatement ps = conn.prepareStatement(QUERY_CREATE);
+
+                ps.setString(1, badge.getId());
+                ps.setString(2, badge.getDescription());
+
+                int rows = ps.executeUpdate();
+
+                result = (rows == 1);
+
+                ps.close();
+            }
+        } catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+        return result;
+    }
+    public boolean update(Badge badge) {
+        boolean result = false;
+        try {
+            Connection conn = daoFactory.getConnection();
+            if (conn.isValid(0)) {
+                PreparedStatement ps = conn.prepareStatement(QUERY_UPDATE);
+
+                ps.setString(1, badge.getDescription());
+                ps.setString(2, badge.getId());
+
+                int rows = ps.executeUpdate();
+
+                result = (rows == 1);
+
+                ps.close();
+            }
+        } catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+        return result;
+    }
+    public boolean delete(String id) {
+
+    boolean result = false;
+
+    try {
+            Connection conn = daoFactory.getConnection();
+            if (conn.isValid(0)) {
+                PreparedStatement ps = conn.prepareStatement(QUERY_DELETE);
+
+                ps.setString(1, id);
+
+                int rows = ps.executeUpdate();
+
+                result = (rows == 1);
+
+                ps.close();
+            }
+        } catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+        return result;
     }
 
 }
