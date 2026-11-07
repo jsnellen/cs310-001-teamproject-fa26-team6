@@ -108,4 +108,14 @@ public final class DAOFactory {
         return new AbsenteeismDAO(this);
     }
 
+
+    /**
+     * Creates a ReportDAO.
+     *
+     * @return a new ReportDAO
+     */
+    public ReportDAO getReportDAO() {
+        return new ReportDAO(this);
+    }
+
 }
