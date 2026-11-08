@@ -16,6 +16,9 @@ import java.sql.SQLException;
  */
 public class ReportDAO {
 
+    /**
+     * The factory used to get database connections.
+     */
     private final DAOFactory daoFactory;
 
     /**
@@ -44,7 +47,7 @@ public class ReportDAO {
             "FROM employee e " +
             "JOIN badge b ON e.badgeid = b.id " +
             "JOIN department d ON e.departmentid = d.id " +
-            "WHERE e.active IS NOT NULL ";
+            "WHERE e.inactive IS NULL ";
 
         if (departmentId != null) {
             sql += "AND e.departmentid = ? ";
