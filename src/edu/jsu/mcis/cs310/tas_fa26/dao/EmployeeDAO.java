@@ -1,3 +1,4 @@
+
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
@@ -10,46 +11,56 @@ import java.sql.*;
 import java.time.LocalDateTime;
 
 /**
- * <p>Handles database operations for {@link Employee} objects.</p>
- * @author Gaurav Duwedi 
+ * Handles database operations for Employee objects.
+ *
+ * @author Gaurav Duwedi
  */
 public class EmployeeDAO {
 
-    // Find an employee using the employee's numeric ID.
-    /**
-     * <p>The SQL query used to find an employee by employee ID.</p>
-     */
     private static final String QUERY_FIND_BY_ID =
             "SELECT * FROM employee WHERE id = ?";
 
-    // Find an employee ID using the employee's badge ID.
-    /**
-     * <p>The SQL query used to find an employee ID by badge ID.</p>
-     */
     private static final String QUERY_FIND_BY_BADGE =
             "SELECT id FROM employee WHERE badgeid = ?";
 
-    /**
-     * <p>The factory used to get database connections and other DAOs.</p>
-     */
+    private static final String QUERY_CREATE =
+            "INSERT INTO employee " +
+            "(firstname, middlename, lastname, active, inactive, " +
+            "badgeid, departmentid, shiftid, employeetypeid) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    private static final String QUERY_UPDATE =
+            "UPDATE employee SET " +
+            "firstname = ?, " +
+            "middlename = ?, " +
+            "lastname = ?, " +
+            "active = ?, " +
+            "inactive = ?, " +
+            "badgeid = ?, " +
+            "departmentid = ?, " +
+            "shiftid = ?, " +
+            "employeetypeid = ? " +
+            "WHERE id = ?";
+
+    private static final String QUERY_DELETE =
+            "DELETE FROM employee WHERE id = ?";
+
     private final DAOFactory daoFactory;
 
     /**
-     * <p>Creates an EmployeeDAO using the same DAOFactory
-     * used by the rest of the project.</p>
-     * @param daoFactory the factory used to get database connections
+     * Creates an EmployeeDAO.
+     *
+     * @param daoFactory database connection factory
      */
     EmployeeDAO(DAOFactory daoFactory) {
-
         this.daoFactory = daoFactory;
-
     }
 
     /**
-     * <p>Finds and returns an Employee using a numeric employee ID.</p>
+     * Finds an employee using the employee ID.
+     *
      * @param id employee ID
-     * @return Employee object if found, otherwise null
-     * @throws DAOException if a database error occurs
+     * @return matching employee or null
      */
     public Employee find(int id) {
 
@@ -75,10 +86,6 @@ public class EmployeeDAO {
 
                     if (rs.next()) {
 
-                        /*
-                         * Read the employee's basic information
-                         * directly from the employee table.
-                         */
                         String firstname =
                                 rs.getString("firstname");
 
@@ -88,10 +95,6 @@ public class EmployeeDAO {
                         String lastname =
                                 rs.getString("lastname");
 
-                        /*
-                         * These values connect the employee
-                         * to related tables in the database.
-                         */
                         String badgeid =
                                 rs.getString("badgeid");
 
@@ -104,20 +107,22 @@ public class EmployeeDAO {
                         int employeetypeid =
                                 rs.getInt("employeetypeid");
 
-                        /*
-                         * The active field is stored as a TIMESTAMP
-                         * in MySQL. Convert it to LocalDateTime.
-                         */
                         Timestamp activeTimestamp =
                                 rs.getTimestamp("active");
 
-                        LocalDateTime active =
-                                activeTimestamp.toLocalDateTime();
+                        Timestamp inactiveTimestamp =
+                                rs.getTimestamp("inactive");
 
-                        /*
-                         * Use the existing DAO classes to create
-                         * the related model objects.
-                         */
+                        LocalDateTime active =
+                                activeTimestamp == null
+                                ? null
+                                : activeTimestamp.toLocalDateTime();
+
+                        LocalDateTime inactive =
+                                inactiveTimestamp == null
+                                ? null
+                                : inactiveTimestamp.toLocalDateTime();
+
                         Badge badge =
                                 daoFactory
                                         .getBadgeDAO()
@@ -133,16 +138,9 @@ public class EmployeeDAO {
                                         .getShiftDAO()
                                         .find(shiftid);
 
-                        /*
-                         * Convert the numeric employee type
-                         * into the EmployeeType enum.
-                         */
                         EmployeeType employeetype =
                                 getEmployeeType(employeetypeid);
 
-                        /*
-                         * Build the final Employee object 
-                         *                          */
                         employee = new Employee(
                                 id,
                                 firstname,
@@ -155,65 +153,44 @@ public class EmployeeDAO {
                                 employeetype
                         );
 
+                        employee.setInactive(inactive);
                     }
-
                 }
-
             }
 
         }
         catch (SQLException e) {
-
             throw new DAOException(e.getMessage());
-
         }
         finally {
 
-            /*
-             * Always close the ResultSet and PreparedStatement
-             * after the database operation is complete.
-             */
             if (rs != null) {
-
                 try {
-
                     rs.close();
-
                 }
                 catch (SQLException e) {
-
                     throw new DAOException(e.getMessage());
-
                 }
-
             }
 
             if (ps != null) {
-
                 try {
-
                     ps.close();
-
                 }
                 catch (SQLException e) {
-
                     throw new DAOException(e.getMessage());
-
                 }
-
             }
-
         }
 
         return employee;
-
     }
 
     /**
-     * <p>Finds and returns an Employee using a Badge object.</p>
-     * @param badge the employee's badge
-     * @return the matching employee, or null if none is found
-     * @throws DAOException if a database error occurs
+     * Finds an employee using the employee's badge.
+     *
+     * @param badge employee badge
+     * @return matching employee or null
      */
     public Employee find(Badge badge) {
 
@@ -229,7 +206,6 @@ public class EmployeeDAO {
             if (conn.isValid(0)) {
 
                 ps = conn.prepareStatement(QUERY_FIND_BY_BADGE);
-
                 ps.setString(1, badge.getId());
 
                 boolean hasresults = ps.execute();
@@ -239,80 +215,220 @@ public class EmployeeDAO {
                     rs = ps.getResultSet();
 
                     if (rs.next()) {
-
-                        employeeid =
-                                rs.getInt("id");
-
+                        employeeid = rs.getInt("id");
                     }
-
                 }
-
             }
 
         }
         catch (SQLException e) {
-
             throw new DAOException(e.getMessage());
-
         }
         finally {
 
             if (rs != null) {
-
                 try {
-
                     rs.close();
-
                 }
                 catch (SQLException e) {
-
                     throw new DAOException(e.getMessage());
-
                 }
-
             }
 
             if (ps != null) {
-
                 try {
-
                     ps.close();
-
                 }
                 catch (SQLException e) {
-
                     throw new DAOException(e.getMessage());
-
                 }
-
             }
-
         }
 
-        /*
-         * Reuse find(int), as required by the assignment.
-         */
         if (employeeid != -1) {
-
             return find(employeeid);
-
         }
 
         return null;
-
     }
 
     /**
-     * <p>Converts the numeric employee type stored in MySQL
-     * into the EmployeeType enum used by Java.</p>
+     * Inserts a new employee into the database.
      *
-     * Database values verified:
-     * 0 = Temporary / Part-Time
-     * 1 = Full-Time
-     * 
-     * @param id the employee type ID
-     * @return the matching employee type
-     * @throws IllegalArgumentException if the ID is not 0 or 1
+     * @param employee employee to create
+     * @return generated employee ID or null if insertion fails
+     */
+    public Integer create(Employee employee) {
+
+        if (employee == null) {
+            return null;
+        }
+
+        try {
+
+            Connection conn = daoFactory.getConnection();
+
+            if (!conn.isValid(0)) {
+                return null;
+            }
+
+            try (PreparedStatement ps =
+                    conn.prepareStatement(
+                            QUERY_CREATE,
+                            Statement.RETURN_GENERATED_KEYS)) {
+
+                setEmployeeParameters(ps, employee);
+
+                int rows = ps.executeUpdate();
+
+                if (rows == 1) {
+
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+
+                        if (keys.next()) {
+                            return keys.getInt(1);
+                        }
+                    }
+                }
+            }
+
+        }
+        catch (SQLIntegrityConstraintViolationException e) {
+            return null;
+        }
+        catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+
+        return null;
+    }
+
+    /**
+     * Updates an existing employee record.
+     *
+     * @param employee employee containing updated information
+     * @return true if exactly one employee was updated
+     */
+    public boolean update(Employee employee) {
+
+        if (employee == null) {
+            return false;
+        }
+
+        try {
+
+            Connection conn = daoFactory.getConnection();
+
+            if (!conn.isValid(0)) {
+                return false;
+            }
+
+            try (PreparedStatement ps =
+                    conn.prepareStatement(QUERY_UPDATE)) {
+
+                setEmployeeParameters(ps, employee);
+
+                ps.setInt(10, employee.getId());
+
+                int rows = ps.executeUpdate();
+
+                return rows == 1;
+            }
+
+        }
+        catch (SQLIntegrityConstraintViolationException e) {
+            return false;
+        }
+        catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+    }
+
+    /**
+     * Deletes an employee using their ID.
+     *
+     * @param id employee ID
+     * @return true if exactly one employee was deleted
+     */
+    public boolean delete(int id) {
+
+        try {
+
+            Connection conn = daoFactory.getConnection();
+
+            if (!conn.isValid(0)) {
+                return false;
+            }
+
+            try (PreparedStatement ps =
+                    conn.prepareStatement(QUERY_DELETE)) {
+
+                ps.setInt(1, id);
+
+                int rows = ps.executeUpdate();
+
+                return rows == 1;
+            }
+
+        }
+        catch (SQLIntegrityConstraintViolationException e) {
+            return false;
+        }
+        catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+    }
+
+    /**
+     * Sets the employee fields used for INSERT and UPDATE.
+     *
+     * @param ps prepared statement
+     * @param employee employee information
+     * @throws SQLException if a database error occurs
+     */
+    private void setEmployeeParameters(
+            PreparedStatement ps,
+            Employee employee) throws SQLException {
+
+        ps.setString(1, employee.getFirstname());
+        ps.setString(2, employee.getMiddlename());
+        ps.setString(3, employee.getLastname());
+
+        LocalDateTime active = employee.getActive();
+
+        if (active != null) {
+            ps.setTimestamp(4, Timestamp.valueOf(active));
+        }
+        else {
+            ps.setNull(4, Types.TIMESTAMP);
+        }
+
+        LocalDateTime inactive = employee.getInactive();
+
+        if (inactive != null) {
+            ps.setTimestamp(5, Timestamp.valueOf(inactive));
+        }
+        else {
+            ps.setNull(5, Types.TIMESTAMP);
+        }
+
+        ps.setString(6, employee.getBadge().getId());
+
+        ps.setInt(7, employee.getDepartment().getId());
+
+        ps.setInt(8, employee.getShift().getid());
+
+        ps.setInt(
+                9,
+                getEmployeeTypeId(employee.getEmployeeType())
+        );
+    }
+
+    /**
+     * Converts a database employee type ID to EmployeeType.
+     *
+     * @param id employee type ID
+     * @return matching employee type
      */
     private EmployeeType getEmployeeType(int id) {
 
@@ -328,10 +444,27 @@ public class EmployeeDAO {
                 throw new IllegalArgumentException(
                         "Invalid employee type ID: " + id
                 );
-
         }
-
     }
 
-}
+    /**
+     * Converts an EmployeeType to its database ID.
+     *
+     * @param type employee type
+     * @return database employee type ID
+     */
+    private int getEmployeeTypeId(EmployeeType type) {
 
+        if (type == EmployeeType.PART_TIME) {
+            return 0;
+        }
+
+        if (type == EmployeeType.FULL_TIME) {
+            return 1;
+        }
+
+        throw new IllegalArgumentException(
+                "Invalid employee type: " + type
+        );
+    }
+}
