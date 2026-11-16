@@ -74,4 +74,32 @@ public class Version2_BadgeSummaryTest {
 
     }
     
+
+    @Test
+    public void testBadgeSummaryByDepartment2() {
+        
+        JsonArray jsonExpected = null, jsonActual = null;
+        
+        try {
+        
+            String jsonExpectedString = "[{\"badgeid\":\"C1E4758D\",\"name\":\"Leist, Rodney J\",\"department\":\"Warehouse\",\"type\":\"Temporary Employee\"}]";
+            jsonExpected = (JsonArray)Jsoner.deserialize(jsonExpectedString);
+            
+            /* Get "Badge Summary" Report (Warehouse Dept) */
+
+            String jsonActualString = reportDAO.getBadgeSummary(3);
+            jsonActual = (JsonArray)Jsoner.deserialize(jsonActualString);
+            
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+        }
+        
+        /* Compare to Expected Values */
+        
+        assertNotNull(jsonExpected);
+        assertNotNull(jsonActual);
+        assertEquals(jsonExpected, jsonActual);
+    }
+    
 }

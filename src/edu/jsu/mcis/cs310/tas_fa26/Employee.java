@@ -1,155 +1,252 @@
+
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import com.github.cliftonlabs.json_simple.JsonObject;
 import com.github.cliftonlabs.json_simple.Jsonable;
 import com.github.cliftonlabs.json_simple.Jsoner;
+
 import java.io.IOException;
 import java.io.Writer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 /**
- * <p>Represents an employee in the Time and Attendance System.</p>
+ * Represents an employee in the Time and Attendance System.
  *
- * Each Employee object contains the employee's personal information
- * along with the related Badge, Department, Shift, and EmployeeType.
+ * Each Employee contains personal information along with
+ * the related Badge, Department, Shift, and EmployeeType.
  *
  * @author Duwedi Gaurav
  */
 public class Employee implements Jsonable {
 
-    /** <p>The unique ID of the employee.</p> */
     private final int id;
-    /** <p>The employee's first name.</p> */
-    private final String firstname;
-    /** <p>The employee's middle name.</p> */
-    private final String middlename;
-    /** <p>The employee's last name.</p> */
-    private final String lastname;
-    /** <p>The date and time employee became active.</p> */
-    private final LocalDateTime active;
-    /** <p>The employee's badge.</p> */
-    private final Badge badge;
-    /** <p>The department the employee belongs to.</p> */
-    private final Department department;
-    /** <p>The employee's shift.</p> */
-    private final Shift shift;
-    /** <p>The employee's type (Full-time or Part-time).</p> */
-    private final EmployeeType employeetype;
+
+    private String firstname;
+    private String middlename;
+    private String lastname;
+
+    private LocalDateTime active;
+    private LocalDateTime inactive;
+
+    private Badge badge;
+    private Department department;
+    private Shift shift;
+    private EmployeeType employeetype;
 
     /**
-     * <p>Creates an Employee object using information retrieved
-     * from the employee table in the database.</p>
-     * @param id the employee ID
-     * @param firstname the first name
-     * @param middlename the middle name
-     * @param lastname the last name
-     * @param active the date and time the employee became active
-     * @param badge the employee's badge
-     * @param department the employee's department
-     * @param shift the employee's shift
-     * @param employeetype the employee's type
+     * Creates an Employee object from database information.
+     *
+     * @param id employee ID
+     * @param firstname first name
+     * @param middlename middle name
+     * @param lastname last name
+     * @param active activation date
+     * @param badge employee badge
+     * @param department employee department
+     * @param shift employee shift
+     * @param employeetype employee type
      */
-    public Employee(int id,
-                    String firstname,
-                    String middlename,
-                    String lastname,
-                    LocalDateTime active,
-                    Badge badge,
-                    Department department,
-                    Shift shift,
-                    EmployeeType employeetype) {
+    public Employee(
+            int id,
+            String firstname,
+            String middlename,
+            String lastname,
+            LocalDateTime active,
+            Badge badge,
+            Department department,
+            Shift shift,
+            EmployeeType employeetype) {
 
         this.id = id;
         this.firstname = firstname;
         this.middlename = middlename;
         this.lastname = lastname;
+
         this.active = active;
+        this.inactive = null;
+
         this.badge = badge;
         this.department = department;
         this.shift = shift;
         this.employeetype = employeetype;
     }
 
-    /** @return the employee ID */
+    /**
+     * Creates a new Employee from a collection of parameters.
+     * Used when creating a new employee for the database.
+     *
+     * @param params employee information
+     */
+    public Employee(Map<String, Object> params) {
+
+        this(
+                0,
+                (String) params.get("firstname"),
+                (String) params.get("middlename"),
+                (String) params.get("lastname"),
+                (LocalDateTime) params.get("active"),
+                (Badge) params.get("badge"),
+                (Department) params.get("department"),
+                (Shift) params.get("shift"),
+                (EmployeeType) params.get("employeetype")
+        );
+
+        this.inactive =
+                (LocalDateTime) params.get("inactive");
+    }
+
+    // Employee getters
+
     public int getId() {
         return id;
     }
 
-    /** @return the first name */
     public String getFirstname() {
         return firstname;
     }
 
-    /** @return the middle name */
     public String getMiddlename() {
         return middlename;
     }
 
-    /** @return the last name */
     public String getLastname() {
         return lastname;
     }
 
-    /** @return the active date and time */
     public LocalDateTime getActive() {
         return active;
     }
 
-    /** @return the employee's badge */
+    public LocalDateTime getInactive() {
+        return inactive;
+    }
+
     public Badge getBadge() {
         return badge;
     }
 
-    /** @return the department */
     public Department getDepartment() {
         return department;
     }
 
-    /** @return the shift */
     public Shift getShift() {
         return shift;
     }
 
-    /** @return the employee type */
     public EmployeeType getEmployeeType() {
         return employeetype;
     }
 
-    /** Returns this employee and its related objects as JSON. */
+    // Employee setters
+
+    public void setFirstname(String firstname) {
+        this.firstname = firstname;
+    }
+
+    public void setMiddlename(String middlename) {
+        this.middlename = middlename;
+    }
+
+    public void setLastname(String lastname) {
+        this.lastname = lastname;
+    }
+
+    public void setActive(LocalDateTime active) {
+        this.active = active;
+    }
+
+    public void setInactive(LocalDateTime inactive) {
+        this.inactive = inactive;
+    }
+
+    public void setBadge(Badge badge) {
+        this.badge = badge;
+    }
+
+    public void setDepartment(Department department) {
+        this.department = department;
+    }
+
+    public void setShift(Shift shift) {
+        this.shift = shift;
+    }
+
+    public void setEmployeetype(EmployeeType employeetype) {
+        this.employeetype = employeetype;
+    }
+
+    /**
+     * Returns the employee information in JSON format.
+     *
+     * @return employee JSON string
+     */
     @Override
     public String toJson() {
         return Jsoner.serialize(toJsonObject());
     }
 
-    /** Writes JSON, including nested badge, department and shift. */
+    /**
+     * Writes employee information as JSON.
+     *
+     * @param writable destination writer
+     * @throws IOException if writing fails
+     */
     @Override
     public void toJson(Writer writable) throws IOException {
         toJsonObject().toJson(writable);
     }
 
+    /**
+     * Creates a JsonObject containing employee information.
+     *
+     * @return employee JsonObject
+     */
     private JsonObject toJsonObject() {
+
         JsonObject json = new JsonObject();
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+        DateTimeFormatter format =
+                DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
         json.put("id", id);
         json.put("firstname", firstname);
         json.put("middlename", middlename);
         json.put("lastname", lastname);
-        json.put("employeetype", employeetype == null ? null : employeetype.toString());
-        json.put("active", active == null ? null : active.format(format));
-        // The current model has no inactive date field.
-        json.put("inactive", null);
+
+        json.put(
+                "employeetype",
+                employeetype == null
+                        ? null
+                        : employeetype.toString()
+        );
+
+        json.put(
+                "active",
+                active == null
+                        ? null
+                        : active.format(format)
+        );
+
+        json.put(
+                "inactive",
+                inactive == null
+                        ? null
+                        : inactive.format(format)
+        );
+
         json.put("badge", badge);
         json.put("department", department);
         json.put("shift", shift);
+
         return json;
     }
 
     /**
-     * <p>Formats the Employee exactly as required by EmployeeFindTest.
-     * and Returns the employee's ID, name, badge ID, type, department,
-     * and active date as a string.</p>
-     * @return the formatted string
+     * Returns employee information as a formatted string.
+     *
+     * @return formatted employee information
      */
     @Override
     public String toString() {
