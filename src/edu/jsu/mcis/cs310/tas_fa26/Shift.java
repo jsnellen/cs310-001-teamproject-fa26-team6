@@ -6,11 +6,13 @@ import com.github.cliftonlabs.json_simple.Jsoner;
 import java.io.IOException;
 import java.io.Writer;
 import java.time.DayOfWeek;
+
 import java.time.LocalTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+
 
 /**
  * Represents a work shift and its default daily schedule.

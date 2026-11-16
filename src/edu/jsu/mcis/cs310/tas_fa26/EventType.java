@@ -6,6 +6,7 @@ import com.github.cliftonlabs.json_simple.JsonKey;
 import com.github.cliftonlabs.json_simple.JsonObject;
 import com.github.cliftonlabs.json_simple.Jsoner;
 
+
 /**
  * <p>The types of punch events.</p>
  */
@@ -32,6 +33,7 @@ public enum EventType implements JsonKey {
     private final String description;
 
     /**
+<<<<<<< Updated upstream
      * <p>All available event types.</p>
      */
     private static final EventType[] VALUES = values();
@@ -54,45 +56,26 @@ public enum EventType implements JsonKey {
     public String toString() {
         return description;
     }
-
-    /**
-     * <p>Returns the lowercase JSON key for this event type.</p>
-     *
-     * @return the JSON key
-     */
+    
     @Override
     public String getKey() {
-        return this.name().toLowerCase(java.util.Locale.ROOT);
+        return this.name().toLowerCase();
     }
-
-    /**
-     * <p>Returns the JSON value for this event type.</p>
-     *
-     * @return the event type description
-     */
+    
     @Override
     public Object getValue() {
         return this.description;
     }
-
-    /**
-     * <p>Serializes all event types into a JSON array.</p>
-     *
-     * @return the JSON representation of all event types
-     */
     public static String toJson() {
         JsonArray json = new JsonArray();
-
         for (int i = 0; i < VALUES.length; ++i) {
             JsonObject value = new JsonObject();
-
             value.put("ordinal", VALUES[i].ordinal());
             value.put("name", VALUES[i].name());
             value.put("description", VALUES[i].description);
-
             json.add(value);
         }
-
         return Jsoner.serialize(json);
     }
+
 }

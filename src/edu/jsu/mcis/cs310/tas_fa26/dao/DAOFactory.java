@@ -107,5 +107,14 @@ public final class DAOFactory {
     public AbsenteeismDAO getAbsenteeismDAO() {
         return new AbsenteeismDAO(this);
     }
+    
+    // getter for ReportDAO
+     /**
+     * <p>Creates an {@link ReportDAO}.</p>
+     * @return a new ReportDAO
+     */
+    public ReportDAO getReportDAO() {
+        return new ReportDAO(this);
+    }
 
 }

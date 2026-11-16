@@ -1,16 +1,17 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-import com.github.cliftonlabs.json_simple.JsonObject;
-import com.github.cliftonlabs.json_simple.Jsonable;
-import com.github.cliftonlabs.json_simple.Jsoner;
-import java.io.IOException;
-import java.io.Writer;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import java.io.IOException;
+import java.io.Writer;
 
 /**
  * <p>Stores one employee's absenteeism percentage for a pay period.</p>
@@ -18,7 +19,6 @@ import java.time.temporal.TemporalAdjusters;
  */
 public class Absenteeism implements Jsonable {
 
-    /** <p>The employee this record belongs to.</p> */
     private final Employee employee;
     /** <p>The start of the pay period.</p> */
     private final LocalDate payperiod;
@@ -92,4 +92,5 @@ public class Absenteeism implements Jsonable {
 
         return "#" + employee.getBadge().getId()+ " (Pay Period Starting "+ payperiod.format(formatter)+ "): " + percentage.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString() + "%";
     }
+    
 }

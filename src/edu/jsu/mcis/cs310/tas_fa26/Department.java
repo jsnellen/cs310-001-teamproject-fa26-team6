@@ -3,6 +3,7 @@ package edu.jsu.mcis.cs310.tas_fa26;
 import com.github.cliftonlabs.json_simple.JsonObject;
 import com.github.cliftonlabs.json_simple.Jsonable;
 import com.github.cliftonlabs.json_simple.Jsoner;
+
 import java.io.IOException;
 import java.io.Writer;
 
@@ -11,6 +12,7 @@ import java.io.Writer;
  * @author kunal
  */
 public class Department implements Jsonable {
+
 
     // variables
     /**
@@ -62,7 +64,6 @@ public class Department implements Jsonable {
     public int getTerminalId() {
         return terminalid;
     }
-
     /**
      * <p>Returns the department ID, name and terminal ID
      * as a string.</p>
@@ -76,7 +77,6 @@ public class Department implements Jsonable {
         k.append(", Terminal ID: ").append(terminalid);
         return k.toString();
     }
-
     /** Returns this department as a JSON string. */
     @Override
     public String toJson() {

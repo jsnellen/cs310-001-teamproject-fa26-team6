@@ -16,9 +16,19 @@ public class Badge implements Jsonable {
     /**
      * <p>The unique ID of the badge and
      * a description of the badge,
+=======
+public class Badge implements Jsonable {
+    
+
+    /**
+     * <p>The unique ID of the badge and
+     * A description of the badge, 
+>>>>>>> Stashed changes
      * such as the employee's name.</p>
      */
-    private final String id, description;
+    private final String id;
+
+    private String description;
 
     /**
      * <p>Creates a badge.</p>
@@ -52,6 +62,12 @@ public class Badge implements Jsonable {
     public String getDescription() {
         return description;
     }
+    
+    public void setDescription (String description) {
+        this.description = description;
+    }
+    
+        
 
     /**
      * <p>Returns the badge ID and description as a string.</p>
@@ -64,24 +80,24 @@ public class Badge implements Jsonable {
         s.append('(').append(description).append(')');
         return s.toString();
     }
-
-    /** Returns this badge as a JSON string. */
+    
     @Override
     public String toJson() {
-        return Jsoner.serialize(toJsonObject());
+        final JsonObject json = toJsonObject ();
+        return Jsoner.serialize(json);
     }
-
-    /** Writes this badge as JSON for use inside other objects. */
+    
     @Override
-    public void toJson(Writer writable) throws IOException {
-        toJsonObject().toJson(writable);
+    public void toJson (final Writer writable) throws IOException {
+        final JsonObject json = toJsonObject ();
+        json.toJson(writable);
     }
-
-    /** Builds the JSON object shared by both serialization methods. */
-    private JsonObject toJsonObject() {
-        JsonObject json = new JsonObject();
-        json.put("id", id);
-        json.put("description", description);
+    
+    private JsonObject toJsonObject () {
+        JsonObject json = new JsonObject ();
+        json.put("id", this.id);
+        json.put("description", this.description);
         return json;
     }
+
 }

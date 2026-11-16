@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
+
+
 /**
  *<p>Represents a single clock punch by an employee, 
  * including its original and adjusted timestamps.</p>
@@ -334,7 +336,6 @@ public class Punch implements Jsonable {
     public String toString(){
         return printOriginal();
     }
-
     /**
  * Converts this punch into a JSON string, including
  * the badge, event type, timestamps, and adjustment details.
@@ -379,5 +380,4 @@ public class Punch implements Jsonable {
                 ? null : adjustmenttype.toString());
         return json;
     }
-
 }
