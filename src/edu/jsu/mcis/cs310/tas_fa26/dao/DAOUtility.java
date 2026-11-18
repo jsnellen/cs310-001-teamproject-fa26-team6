@@ -55,7 +55,9 @@ public final class DAOUtility {
             EventType punchType = punch.getPunchtype();
 
             if (punchType == EventType.CLOCK_IN) {
-                clockInPunch = punch;
+                if (clockInPunch == null) {
+                    clockInPunch = punch;
+                }
             }
             else if (punchType == EventType.CLOCK_OUT) {
                 if (clockInPunch != null) {

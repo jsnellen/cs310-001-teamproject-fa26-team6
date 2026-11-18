@@ -274,7 +274,16 @@ public class ReportDAO {
                     
                     int total = 0;
                     for (ArrayList<Punch> day: days.values()) {
-                        total += DAOUtility.calculateTotalMinutes(day, shift);
+                        int minutes = DAOUtility.calculateTotalMinutes(day, shift);
+                        total += minutes;
+
+                        String name = badge.getDescription();
+
+                        if (name.equals("Omara, Sherri S")
+                                || name.equals("Stein, Richard M")) {
+                            System.out.println(name + ": " + minutes + " minutes "
+                                    + DAOUtility.getPunchListAsJSON(day));
+                        }
                     }
                     
                     /* First 40 hours are regular, the rest is overtime. */                   

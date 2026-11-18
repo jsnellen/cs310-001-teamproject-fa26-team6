@@ -109,7 +109,7 @@ public class Version2_HoursSummaryTest {
     }
     
     @Test
-    public void testHoursSummaryCleaning1() {
+    public void testHoursSummaryCleaning() {
 
         JsonArray jsonExpected = null, jsonActual = null;
 
