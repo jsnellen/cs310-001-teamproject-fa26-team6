@@ -41,126 +41,86 @@ public class BadgeDAO {
      */
     public Badge find(String id) {
 
-        Badge badge = null;
-
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        try {
-
-            Connection conn = daoFactory.getConnection();
-
-            if (conn.isValid(0)) {
-
-                ps = conn.prepareStatement(QUERY_FIND);
-                ps.setString(1, id);
-
-                boolean hasresults = ps.execute();
-
-                if (hasresults) {
-
-                    rs = ps.getResultSet();
-
-                    while (rs.next()) {
-
-                        String description = rs.getString("description");
-                        badge = new Badge(id, description);
-
-                    }
-
+       try (Connection conn = daoFactory.getConnection()) {
+           if (conn.isValid(0)) {
+               try (PreparedStatement ps = conn.prepareStatement(QUERY_FIND)) {
+                   ps.setString(1, id);
+                   
+                   try (ResultSet rs = ps.executeQuery()) {
+                       if (rs.next()) {
+                           return new Badge(id, rs.getString("description"));
+                       }
+                   }
                 }
-
-            }
-
-        } catch (SQLException e) {
-
-            throw new DAOException(e.getMessage());
-
-        } finally {
-
-            if (rs != null) {
-                try {
-                    rs.close();
-                } catch (SQLException e) {
-                    throw new DAOException(e.getMessage());
-                }
-            }
-            if (ps != null) {
-                try {
-                    ps.close();
-                } catch (SQLException e) {
-                    throw new DAOException(e.getMessage());
-                }
-            }
-
-        }
-
-        return badge;
-
-    }
-        public boolean create(Badge badge) {
-        boolean result = false;
-        try {
-            Connection conn = daoFactory.getConnection();
-            if (conn.isValid(0)) {
-                PreparedStatement ps = conn.prepareStatement(QUERY_CREATE);
-
-                ps.setString(1, badge.getId());
-                ps.setString(2, badge.getDescription());
-
-                int rows = ps.executeUpdate();
-
-                result = (rows == 1);
-
-                ps.close();
             }
         } catch (SQLException e) {
             throw new DAOException(e.getMessage());
         }
-        return result;
+            
+        return null;
+
     }
+    
+    /**
+    * Adds a badge to the database.
+    * @param badge the badge to add
+    * @return true if one row was inserted
+    */
+    public boolean create(Badge badge) {
+        try (Connection conn = daoFactory.getConnection()) {
+            if (conn.isValid(0)) {
+                try (PreparedStatement ps = conn.prepareStatement(QUERY_CREATE)) {
+                    ps.setString(1, badge.getId());
+                    ps.setString(2, badge.getDescription());
+                    return ps.executeUpdate() == 1;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+
+        return false;
+    }
+
+    /**
+     * Updates the description of an existing badge.
+     * @param badge the badge with the updated description
+     * @return true if one row was updated
+     */
     public boolean update(Badge badge) {
-        boolean result = false;
-        try {
-            Connection conn = daoFactory.getConnection();
+        try (Connection conn = daoFactory.getConnection()) {
             if (conn.isValid(0)) {
-                PreparedStatement ps = conn.prepareStatement(QUERY_UPDATE);
-
-                ps.setString(1, badge.getDescription());
-                ps.setString(2, badge.getId());
-
-                int rows = ps.executeUpdate();
-
-                result = (rows == 1);
-
-                ps.close();
+                try (PreparedStatement ps = conn.prepareStatement(QUERY_UPDATE)) {
+                    ps.setString(1, badge.getDescription());
+                    ps.setString(2, badge.getId());
+                    return ps.executeUpdate() == 1;
+                }
             }
         } catch (SQLException e) {
             throw new DAOException(e.getMessage());
         }
-        return result;
+
+        return false;
     }
+    
+    /**
+     * Deletes a badge by its ID
+     * @param id the badge ID
+     * @return true if one row was deleted
+     */
     public boolean delete(String id) {
-
-    boolean result = false;
-
-    try {
-            Connection conn = daoFactory.getConnection();
+        try (Connection conn = daoFactory.getConnection()) {
             if (conn.isValid(0)) {
-                PreparedStatement ps = conn.prepareStatement(QUERY_DELETE);
-
-                ps.setString(1, id);
-
-                int rows = ps.executeUpdate();
-
-                result = (rows == 1);
-
-                ps.close();
+                try (PreparedStatement ps = conn.prepareStatement(QUERY_DELETE)) {
+                    ps.setString(1, id);
+                    return ps.executeUpdate() == 1;
+                }
             }
         } catch (SQLException e) {
             throw new DAOException(e.getMessage());
         }
-        return result;
+
+        return false;
     }
 
 }
