@@ -73,8 +73,8 @@ public class ShiftDAO {
         PreparedStatement ps = null;
         ResultSet rs = null;
 
-        try {
-            Connection conn = daoFactory.getConnection();
+        try 
+            (Connection conn = daoFactory.getConnection()) {
             ps = conn.prepareStatement(QUERY_FIND);
             ps.setInt(1, id);
 
@@ -128,8 +128,8 @@ public class ShiftDAO {
         PreparedStatement ps = null;
         ResultSet rs = null;
 
-        try {
-            Connection conn = daoFactory.getConnection();
+        try 
+            (Connection conn = daoFactory.getConnection()) {
             ps = conn.prepareStatement(QUERY_FIND_BY_BADGE);
             ps.setString(1, badge.getId());
 
@@ -173,8 +173,8 @@ public class ShiftDAO {
         LocalDate begin = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
         LocalDate nextSunday = begin.plusDays(7);
 
-        // DAOFactory owns the connection; close only the statement and result set.
-        try (PreparedStatement ps = daoFactory.getConnection().prepareStatement(QUERY_OVERRIDES)) {
+        try (Connection conn = daoFactory.getConnection();
+            PreparedStatement ps = conn.prepareStatement(QUERY_OVERRIDES)) {
             ps.setDate(1, java.sql.Date.valueOf(nextSunday));
             ps.setDate(2, java.sql.Date.valueOf(begin));
             ps.setString(3, badge.getId());
