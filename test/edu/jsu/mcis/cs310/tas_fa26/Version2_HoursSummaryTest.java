@@ -108,4 +108,32 @@ public class Version2_HoursSummaryTest {
 
     }
     
+    @Test
+    public void testHoursSummaryCleaning1() {
+
+        JsonArray jsonExpected = null, jsonActual = null;
+
+        try {
+
+            String jsonExpectedString = "[{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Adams, Cruz C\",\"middlename\":\"C\",\"overtime\":\"13.00\",\"department\":\"Cleaning\",\"regular\":\"40.00\",\"lastname\":\"Adams\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Black, Jose S\",\"middlename\":\"S\",\"overtime\":\"13.50\",\"department\":\"Cleaning\",\"regular\":\"40.00\",\"lastname\":\"Black\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Eaton, Curtis M\",\"middlename\":\"M\",\"overtime\":\"14.00\",\"department\":\"Cleaning\",\"regular\":\"40.00\",\"lastname\":\"Eaton\"}]";
+            jsonExpected = (JsonArray)Jsoner.deserialize(jsonExpectedString);
+
+            /* Get "Hours Summary" Report (Cleaning Department, all employee types) */
+
+            LocalDate date = LocalDate.parse("2018-09-18");
+            String jsonActualString = reportDAO.getHoursSummary(date, 2, null);
+
+            jsonActual = (JsonArray)Jsoner.deserialize(jsonActualString);
+
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        assertNotNull(jsonExpected);
+        assertNotNull(jsonActual);
+        assertEquals(jsonExpected, jsonActual);
+
+    }
+    
 }
