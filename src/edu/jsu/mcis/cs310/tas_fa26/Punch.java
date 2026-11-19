@@ -198,92 +198,82 @@ public class Punch implements Jsonable {
      * Sets the adjusted timestamp and the adjustment type.</p>
      * @param s the shift whose rules are applied
      */
-    public void adjust(Shift s){
+        public void adjust(Shift s){
         LocalDateTime t = originaltimestamp;
-        // Use the schedule for the day of this punch, including overrides.
         DailySchedule daily = s.getDailySchedule(t.getDayOfWeek());
         int interval = daily.getroundinterval();
-        // Some day-off records may not specify an interval.
         if (interval <= 0) {
             interval = s.getroundinterval();
         }
 
-        int time = t.getHour() * 60 + t.getMinute();
-        int start = daily.getshiftstart().getHour() * 60 + daily.getshiftstart().getMinute();
-        int stop = daily.getshiftstop().getHour() * 60 + daily.getshiftstop().getMinute();
-        int lunchStart = daily.getlunchstart().getHour() * 60 + daily.getlunchstart().getMinute();
-        int lunchStop = daily.getlunchstop().getHour() * 60 + daily.getlunchstop().getMinute();
-        
+        // everything below is in seconds so 07:05:30 is not treated as 07:05
+        int time = t.toLocalTime().toSecondOfDay();
+        int start = daily.getshiftstart().toSecondOfDay();
+        int stop = daily.getshiftstop().toSecondOfDay();
+        int lunchStart = daily.getlunchstart().toSecondOfDay();
+        int lunchStop = daily.getlunchstop().toSecondOfDay();
+        int intervalSec = interval * 60;
+        int grace = daily.getgraceperiod() * 60;
+        int dock = daily.getdockpenalty() * 60;
+
         if (punchtype == EventType.TIME_OUT) {
             adjustedtimestamp = t;
             adjustmenttype = PunchAdjustmentType.NONE;
             return;
         }
 
-        // Weekends and days off use interval rounding, not shift start/stop rules.
         boolean dayOff = daily.getshiftstart().equals(daily.getshiftstop());
         if (t.getDayOfWeek().getValue() >= 6 || dayOff) {
             adjustedtimestamp = round(t, interval);
-            if(t.getMinute() % interval == 0 && t.getSecond() == 0) {
+            if (t.getMinute() % interval == 0 && t.getSecond() == 0) {
                 adjustmenttype = PunchAdjustmentType.NONE;
-            }else{
+            } else {
                 adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
             }
             return;
         }
 
-        // clock in session
-        if (punchtype == EventType.CLOCK_IN){
-            // early clock in
-            if (time >= start - interval && time <= start){
-                adjustedtimestamp = t.withHour(start / 60).withMinute(start % 60).withSecond(0).withNano(0);
+        if (punchtype == EventType.CLOCK_IN) {
+            if (time >= start - intervalSec && time <= start) {
+                adjustedtimestamp = at(t, start);
                 adjustmenttype = PunchAdjustmentType.SHIFT_START;
                 return;
             }
-            // clock in during lunch
-
-            if (time > lunchStart && time < lunchStop){ 
-                adjustedtimestamp = t.withHour(lunchStop / 60).withMinute(lunchStop % 60).withSecond(0).withNano(0);
+            if (time > lunchStart && time < lunchStop) {
+                adjustedtimestamp = at(t, lunchStop);
                 adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
                 return;
             }
-
-            if (time >= start && time <= start + daily.getgraceperiod()){
-                adjustedtimestamp = t.withHour(start / 60).withMinute(start % 60).withSecond(0).withNano(0);
+            if (time >= start && time <= start + grace) {
+                adjustedtimestamp = at(t, start);
                 adjustmenttype = PunchAdjustmentType.SHIFT_START;
                 return;
             }
-
-            // dock penalty
-            if (time > start + daily.getgraceperiod() && time <= start + daily.getgraceperiod() + daily.getdockpenalty()){
-                adjustedtimestamp = t.withHour((start + daily.getdockpenalty()) / 60).withMinute((start + daily.getdockpenalty()) % 60).withSecond(0).withNano(0);
+            if (time > start + grace && time <= start + grace + dock) {
+                adjustedtimestamp = at(t, start + dock);
                 adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
                 return;
             }
         }
 
-        // clock out session
-        if (punchtype == EventType.CLOCK_OUT){
-            
-            if (time > lunchStart && time < lunchStop){
-                adjustedtimestamp = t.withHour(lunchStart / 60).withMinute(lunchStart % 60).withSecond(0).withNano(0);
+        if (punchtype == EventType.CLOCK_OUT) {
+            if (time > lunchStart && time < lunchStop) {
+                adjustedtimestamp = at(t, lunchStart);
                 adjustmenttype = PunchAdjustmentType.LUNCH_START;
                 return;
             }
-            if (time >= stop && time <= stop + interval){
-                adjustedtimestamp = t.withHour(stop / 60).withMinute(stop % 60).withSecond(0).withNano(0);
+            if (time >= stop && time <= stop + intervalSec) {
+                adjustedtimestamp = at(t, stop);
                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
                 return;
             }
-            if (time < stop && time >= stop - daily.getgraceperiod()){
-                adjustedtimestamp = t.withHour(stop / 60).withMinute(stop % 60).withSecond(0).withNano(0);
+            if (time < stop && time >= stop - grace) {
+                adjustedtimestamp = at(t, stop);
                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
                 return;
             }
-            if (time >= stop - daily.getgraceperiod() - daily.getdockpenalty()
-                && time < stop - daily.getgraceperiod()){
-                int dock = stop - daily.getdockpenalty();
-                adjustedtimestamp = t.withHour(dock / 60).withMinute(dock % 60).withSecond(0).withNano(0);
+            if (time >= stop - grace - dock && time < stop - grace) {
+                adjustedtimestamp = at(t, stop - dock);
                 adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
                 return;
             }
@@ -292,10 +282,14 @@ public class Punch implements Jsonable {
         if (t.getMinute() % interval == 0) {
             adjustedtimestamp = t.withSecond(0).withNano(0);
             adjustmenttype = PunchAdjustmentType.NONE;
-        } else{
+        } else {
             adjustedtimestamp = round(t, interval);
             adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
         }
+    }
+
+    private static LocalDateTime at(LocalDateTime t, int secondOfDay) {
+        return t.toLocalDate().atStartOfDay().plusSeconds(secondOfDay);
     }
     
     /**

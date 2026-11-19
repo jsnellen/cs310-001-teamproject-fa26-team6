@@ -88,16 +88,16 @@ public final class DAOUtility {
                     && first.getAdjustedtimestamp() != null
                     && second.getAdjustedtimestamp() != null
                     && first.getAdjustedtimestamp().toLocalTime().equals(daily.getlunchstart())
-                    && second.getAdjustedtimestamp().toLocalTime().equals(daily.getlunchstop())) {
+                    && !second.getAdjustedtimestamp().toLocalTime().isBefore(daily.getlunchstop())) {
                 lunchTaken = true;
                 break;
             }
         }
 
-        // No automatic lunch deduction for an unscheduled day off.
-        if (!dayOff && !lunchTaken
-                && totalMinutes > daily.getlunchthreshold()
-                && totalMinutes >= daily.getshiftduration()) {
+        // No automatic lunch deduction on a day off or on the weekend.
+        boolean weekend = workDate.getDayOfWeek().getValue() >= 6;
+        if (!dayOff && !weekend && !lunchTaken
+                && totalMinutes > daily.getlunchthreshold()) {
             totalMinutes -= daily.getlunchduration();
         }
 
