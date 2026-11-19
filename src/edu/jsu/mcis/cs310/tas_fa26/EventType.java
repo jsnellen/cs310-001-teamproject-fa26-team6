@@ -33,7 +33,6 @@ public enum EventType implements JsonKey {
     private final String description;
 
     /**
-<<<<<<< Updated upstream
      * <p>All available event types.</p>
      */
     private static final EventType[] VALUES = values();
