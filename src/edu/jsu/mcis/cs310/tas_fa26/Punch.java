@@ -239,7 +239,7 @@ public class Punch implements Jsonable {
                 adjustmenttype = PunchAdjustmentType.SHIFT_START;
                 return;
             }
-            if (time > lunchStart && time < lunchStop) {
+            if (time >= lunchStart && time < lunchStop) {
                 adjustedtimestamp = at(t, lunchStop);
                 adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
                 return;
@@ -299,27 +299,14 @@ public class Punch implements Jsonable {
      * @param interval the rounding interval in minutes
      * @return the rounded timestamp
      */
+    
     private LocalDateTime round(LocalDateTime t, int interval){
-        // ataining minutes
-        int minute = t.getMinute();
-        int lower = minute / interval * interval;
-        int upper = lower + interval;
-
-        if ((minute - lower) * 60 + t.getSecond()
-        < (upper - minute) * 60 - t.getSecond()){
-            // round down
-            minute = lower;
-        } else{
-            // round up
-            minute = upper;
+        int remainder = t.getMinute() % interval;
+        int minute = t.getMinute() - remainder;
+        if (remainder >= interval / 2) {
+            minute += interval;
         }
-
-        // increase an hour
-        if (minute == 60){
-            return t.plusHours(1).withMinute(0).withSecond(0).withNano(0);
-        }
-
-        return t.withMinute(minute).withSecond(0).withNano(0);
+        return t.withMinute(0).withSecond(0).withNano(0).plusMinutes(minute);
     }
     
     /**
@@ -330,6 +317,7 @@ public class Punch implements Jsonable {
     public String toString(){
         return printOriginal();
     }
+    
     /**
  * Converts this punch into a JSON string, including
  * the badge, event type, timestamps, and adjustment details.

@@ -48,6 +48,7 @@ public final class DAOUtility {
 
         int totalMinutes = 0;
         boolean lunchTaken = false;
+        int longest = 0;
         Punch clockInPunch = null;
 
         for (Punch punch : dailypunchlist) {
@@ -68,6 +69,7 @@ public final class DAOUtility {
                         long minutes = ChronoUnit.MINUTES.between(clockIn, clockOut);
                         if (minutes > 0) {
                             totalMinutes += (int) minutes;
+                            longest = Math.max(longest, (int) minutes);
                         }
                     }
                     clockInPunch = null;
@@ -97,7 +99,8 @@ public final class DAOUtility {
         // No automatic lunch deduction on a day off or on the weekend.
         boolean weekend = workDate.getDayOfWeek().getValue() >= 6;
         if (!dayOff && !weekend && !lunchTaken
-                && totalMinutes > daily.getlunchthreshold()) {
+                && totalMinutes > daily.getlunchthreshold()
+                && longest > daily.getlunchthreshold()) {
             totalMinutes -= daily.getlunchduration();
         }
 
