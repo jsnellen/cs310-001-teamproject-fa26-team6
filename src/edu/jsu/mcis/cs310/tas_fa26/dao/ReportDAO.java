@@ -13,6 +13,9 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 import com.github.cliftonlabs.json_simple.JsonArray;
 import com.github.cliftonlabs.json_simple.JsonObject;
@@ -317,6 +320,74 @@ public class ReportDAO {
         
         return Jsoner.serialize(jsonArray);
         
+    }
+    
+    public String getWhosInWhosOut(LocalDateTime timestamp, Integer departmentid) {
+
+    JsonArray report = new JsonArray();
+
+    String sql =
+            "SELECT e.firstname, e.lastname, e.badgeid, " +"et.description AS employeetype, " +"e.employeetypeid, s.description AS shift, " +"ev.timestamp AS arrived, evt.description AS eventdescription " +"FROM employee e " +
+            "JOIN employeetype et ON e.employeetypeid = et.id " +"JOIN shift s ON e.shiftid = s.id " +"LEFT JOIN event ev ON ev.id = ( " +"    SELECT ev2.id FROM event ev2 " +
+            "    WHERE ev2.badgeid = e.badgeid " +"    AND ev2.timestamp <= ? " +"    ORDER BY ev2.timestamp DESC, ev2.id DESC " +"    LIMIT 1 " +") " +"LEFT JOIN eventtype evt ON ev.eventtypeid = evt.id ";
+
+        if (departmentid != null) {
+            sql += "WHERE e.departmentid = ? ";
+        }
+
+        sql +=
+    "ORDER BY " +
+    "CASE WHEN evt.description = 'Clock In' THEN 0 ELSE 1 END, " +
+    "e.employeetypeid DESC, " +
+    "e.lastname, e.firstname";
+
+        DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss", Locale.ENGLISH);
+
+        try (Connection conn = daoFactory.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setTimestamp(1, java.sql.Timestamp.valueOf(timestamp));
+
+            if (departmentid != null) {
+                ps.setInt(2, departmentid);
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    JsonObject row = new JsonObject();
+
+                    String eventdescription = rs.getString("eventdescription");
+
+                    boolean isIn = "Clock In".equals(eventdescription);
+
+                    if (isIn) {
+                        LocalDateTime arrived =
+                            rs.getTimestamp("arrived").toLocalDateTime();
+
+                        row.put("arrived",
+                            arrived.format(formatter).toUpperCase(Locale.ENGLISH));
+                    }
+
+                    row.put("employeetype", rs.getString("employeetype"));
+                    row.put("firstname", rs.getString("firstname"));
+                    row.put("badgeid", rs.getString("badgeid"));
+                    row.put("shift", rs.getString("shift"));
+                    row.put("lastname", rs.getString("lastname"));
+                    row.put("status", isIn ? "In" : "Out");
+
+                    report.add(row);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+        System.out.println("WHO'S IN / WHO'S OUT ACTUAL: " + Jsoner.serialize(report));
+
+        return Jsoner.serialize(report);
     }
     
     /**
