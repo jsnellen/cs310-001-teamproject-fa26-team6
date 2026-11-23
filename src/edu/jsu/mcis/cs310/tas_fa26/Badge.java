@@ -16,18 +16,7 @@ import java.util.zip.CRC32;
 public class Badge implements Jsonable {
 
     /**
-<<<<<<< HEAD
-     * <p>The unique ID of the badge and
-     * a description of the badge,
-=======
-public class Badge implements Jsonable {
-    
-
-    /**
-     * <p>The unique ID of the badge and
-     * A description of the badge, 
->>>>>>> Stashed changes
-     * such as the employee's name.</p>
+     * <p> The unique ID of the badge.
      */
     private final String id;
 
@@ -109,7 +98,9 @@ public class Badge implements Jsonable {
 
 
     /**
-     * Returns this badge as a JSON string.
+     * <p> Returns this badge as a JSON string.
+     * 
+     * @return the JSON representation of this badge
      */
     @Override
     public String toJson() {
@@ -119,7 +110,10 @@ public class Badge implements Jsonable {
 
 
     /**
-     * Writes this badge as JSON for use inside other objects.
+     * <p> Writes this badge as JSON for use inside other objects.
+     * 
+     * @param writable the Writer that receives the JSON
+     * @throws IOException if an error occurs while writing
      */
 
     @Override
